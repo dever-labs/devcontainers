@@ -12,6 +12,7 @@
     }
   ],
 
+  "onCreateCommand": "fix-volume-owner /home/vscode/.copilot",
   "postStartCommand": "fix-volume-owner /home/vscode/.copilot",
 
   "installsAfter": [

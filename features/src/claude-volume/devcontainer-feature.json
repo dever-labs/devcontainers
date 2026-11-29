@@ -16,6 +16,7 @@
     }
   ],
 
+  "onCreateCommand": "fix-volume-owner /home/vscode/.claude",
   "postStartCommand": "fix-volume-owner /home/vscode/.claude",
 
   "installsAfter": [

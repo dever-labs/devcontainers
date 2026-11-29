@@ -1,6 +1,6 @@
 {
   "id": "local-ai",
-  "version": "1.3.0",
+  "version": "1.2.1",
   "name": "Local AI Tooling",
   "description": "Installs Aider, Codex CLI, GitHub Copilot CLI, and Claude Code, and connects them to a shared Ollama instance running on the host machine.",
 
@@ -24,13 +24,22 @@
 
   "postStartCommand": "ai-connect",
 
-  "dependsOn": {
-    "ghcr.io/dever-labs/devcontainers/features/gh-volume:1": {},
-    "ghcr.io/dever-labs/devcontainers/features/copilot-volume:1": {},
-    "ghcr.io/dever-labs/devcontainers/features/claude-volume:1": {}
-  },
-
   "mounts": [
+    {
+      "source": "dever-labs-gh-config",
+      "target": "/home/vscode/.config/gh",
+      "type": "volume"
+    },
+    {
+      "source": "dever-labs-copilot",
+      "target": "/home/vscode/.copilot",
+      "type": "volume"
+    },
+    {
+      "source": "dever-labs-claude",
+      "target": "/home/vscode/.claude",
+      "type": "volume"
+    },
     {
       "source": "dever-labs-codex",
       "target": "/home/vscode/.codex",

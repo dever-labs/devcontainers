@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# fix-volume-owner <dir>... — run at container start (postStartCommand) by the dever-labs
-# *-volume features; every feature ships an identical copy (features can't share files).
+# fix-volume-owner <dir>... — run when the container is created and at every start
+# (onCreateCommand, postStartCommand) by the dever-labs *-volume features; every feature
+# ships an identical copy (features can't share files).
 #
 # Docker seeds a volume from the image only when the volume is new, so one created
-# root-owned by an older image stays root-owned and the CLI can't write its login.
-# Hand any such mount point back to vscode. Never fails the container start.
+# root-owned by an older image stays root-owned, and a one-off `sudo gh ...` leaves
+# root-owned files behind. Hand anything in the volume not owned by vscode back to it.
+# Never fails the container start.
 
 id vscode >/dev/null 2>&1 || exit 0
 
@@ -13,11 +15,12 @@ SUDO=
 
 for dir in "$@"; do
   [ -d "$dir" ] || continue
-  [ "$(stat -c %U "$dir")" = vscode ] && continue
+  # find stops at the first entry not owned by vscode (or one it can't read)
+  [ -z "$(find "$dir" ! -user vscode -print -quit 2>&1)" ] && continue
   if $SUDO chown -R vscode:vscode "$dir" 2>/dev/null; then
-    echo "fix-volume-owner: fixed ownership of $dir"
+    echo "fix-volume-owner: fixed ownership in $dir"
   else
-    echo "fix-volume-owner: $dir is not owned by vscode; run: sudo chown -R vscode:vscode $dir" >&2
+    echo "fix-volume-owner: $dir has files not owned by vscode; run: sudo chown -R vscode:vscode $dir" >&2
   fi
 done
 

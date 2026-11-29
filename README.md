@@ -164,7 +164,7 @@ Package visibility on GHCR persists across pushes — set each image to public o
 
 For each image, go to **github.com/orgs/dever-labs/packages**, open the package, and under **Package settings → Change visibility → Public**.
 
-Do this once per image (7 images) after its first CI build.
+Do this once per image after its first CI build, and once per feature package (`ghcr.io/dever-labs/devcontainers/features/<name>`) after it is first published — including `gh-volume`, `copilot-volume` and `claude-volume`. Until then, repos outside the org can't pull them.
 
 ## Adding a new image
 

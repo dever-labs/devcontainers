@@ -10,7 +10,7 @@ Every dever-labs image already includes this feature. Add it yourself only on a 
 }
 ```
 
-The mount target is fixed to `/home/vscode` (feature mounts can't follow `remoteUser`), so use it on images whose `remoteUser` is `vscode`. The mount point is created owned by `vscode`, so a new volume is writable without a `chown`; a volume an older image created root-owned is handed back to `vscode` at container start (`fix-volume-owner`, using passwordless `sudo`).
+The mount target is fixed to `/home/vscode` (feature mounts can't follow `remoteUser`), so use it on images whose `remoteUser` is `vscode`. The mount point is created owned by `vscode`, so a new volume is writable without a `chown`; when the container is created and at every start, `fix-volume-owner` hands anything in the volume not owned by `vscode` back to it (an older image's root-owned volume, files left by a one-off `sudo`), using passwordless `sudo`. It runs before the repo's own `onCreateCommand`/`postCreateCommand`.
 
 **Trusted repositories only.** The volume is shared by every container that mounts it, so any repo you open with it (its setup scripts, its dependencies, an agent running without permission prompts) can read the login. If you suspect a login leaked, revoke it with the provider and remove the volume ([Resetting credentials](../../../docs/github-auth.md#resetting-credentials)).
 
