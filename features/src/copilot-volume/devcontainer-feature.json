@@ -1,0 +1,18 @@
+{
+  "id": "copilot-volume",
+  "version": "1.0.0",
+  "name": "GitHub Copilot CLI login volume",
+  "description": "Mounts the shared dever-labs-copilot volume at ~/.copilot so GitHub Copilot CLI stays logged in across every dever-labs devcontainer and rebuild (log in once with `copilot /login`). Meant for images whose remoteUser is vscode.",
+
+  "mounts": [
+    {
+      "source": "dever-labs-copilot",
+      "target": "/home/vscode/.copilot",
+      "type": "volume"
+    }
+  ],
+
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}

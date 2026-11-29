@@ -22,9 +22,21 @@ Docker named volumes are host-OS-agnostic — this works identically on **macOS*
 
 ## Copilot CLI
 
-Every image also mounts a second shared volume, `dever-labs-copilot`, at `~/.copilot`. Run `copilot /login` once inside any container and the Copilot CLI stays authenticated in all of them. The `agent-personas` feature keeps its review agents in this directory too.
+Every image also mounts a shared volume per AI CLI: `dever-labs-copilot` at `~/.copilot` and `dever-labs-claude` at `~/.claude`. Log in once inside any container (`copilot /login`, `claude`) and the CLI stays authenticated in all of them. The `agent-personas` feature keeps its review agents in `~/.copilot` as well.
 
-To use it in your own repo, add `"source=dever-labs-copilot,target=/home/vscode/.copilot,type=volume"` to `mounts` (same `<remoteUser>` note as below).
+The images set `CLAUDE_CONFIG_DIR=/home/vscode/.claude`, so Claude Code's `.claude.json` (onboarding state, folder trust) is kept in the volume too and Claude doesn't repeat first-launch setup after a rebuild.
+
+Because the volumes are shared, any repo opened with a dever-labs image can read these logins: only open repositories you trust. In GitHub Codespaces the volumes don't carry over between codespaces; see the [`claude-volume` README](../features/src/claude-volume/README.md#github-codespaces).
+
+Each volume comes from its own feature (`gh-volume`, `copilot-volume`, `claude-volume`), which every dever-labs image includes, so repos on a dever-labs image inherit the mounts — don't repeat them. Repos on a different base image add the ones they need:
+
+```jsonc
+"features": {
+  "ghcr.io/dever-labs/devcontainers/features/gh-volume:1": {},
+  "ghcr.io/dever-labs/devcontainers/features/copilot-volume:1": {},
+  "ghcr.io/dever-labs/devcontainers/features/claude-volume:1": {}
+}
+```
 
 ## AI agents
 
@@ -32,7 +44,7 @@ When running as a GitHub Copilot coding agent or similar automated environment, 
 
 ## Adding auth to a new service repo
 
-For image-only devcontainers (no `docker-compose.yml`), add this to `.devcontainer/devcontainer.json`:
+Repos on a dever-labs image need nothing. On another base image, add the `gh-volume` feature (above), or for image-only devcontainers (no `docker-compose.yml`) add the mount yourself to `.devcontainer/devcontainer.json`:
 
 ```jsonc
 {
@@ -62,7 +74,9 @@ volumes:
 To clear stored credentials and start fresh:
 
 ```bash
-docker volume rm dever-labs-gh-config
+docker volume rm dever-labs-gh-config      # gh
+docker volume rm dever-labs-copilot        # Copilot CLI
+docker volume rm dever-labs-claude         # Claude Code
 ```
 
-The next time you open a devcontainer, run `gh auth login` again.
+Stop the containers that use a volume first. The next time you open a devcontainer, log in again (`gh auth login`, `copilot /login`, `claude`).

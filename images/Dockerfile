@@ -42,8 +42,17 @@ RUN set -eux; \
 COPY scripts/k3d-cluster-init /usr/local/bin/k3d-cluster-init
 RUN chmod +x /usr/local/bin/k3d-cluster-init
 
-# infra-dev only (build.target = infra): GitOps and extra cloud CLIs.
+# infra-dev only (build.target = infra): GitOps, Kubernetes manifest tooling and extra cloud CLIs.
 FROM base AS infra
+# Google Cloud CLI from Google's signed apt repository, plus python3-venv for yamllint below.
+# First in the stage: it is the largest layer, and a bump to any pinned tool below doesn't rebuild it.
+RUN curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /etc/apt/keyrings/google-cloud.gpg \
+    && echo "deb [signed-by=/etc/apt/keyrings/google-cloud.gpg] https://packages.cloud.google.com/apt cloud-sdk main" \
+       > /etc/apt/sources.list.d/google-cloud-sdk.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends google-cloud-cli python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+
 # renovate: datasource=github-releases depName=argoproj/argo-cd
 ARG ARGOCD_VERSION=v3.5.5
 # renovate: datasource=github-releases depName=fluxcd/flux2 extractVersion=^v(?<version>.+)$
@@ -70,13 +79,47 @@ RUN set -eux; \
     install -m 0755 hcloud /usr/local/bin/hcloud; \
     cd /; rm -rf "$WORK"
 
-# Google Cloud CLI from Google's signed apt repository
-RUN curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /etc/apt/keyrings/google-cloud.gpg \
-    && echo "deb [signed-by=/etc/apt/keyrings/google-cloud.gpg] https://packages.cloud.google.com/apt cloud-sdk main" \
-       > /etc/apt/sources.list.d/google-cloud-sdk.list \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends google-cloud-cli \
-    && rm -rf /var/lib/apt/lists/*
+# Kubernetes manifest tooling: standalone kustomize, k9s and kubelogin (kubectl oidc-login).
+# renovate: datasource=github-releases depName=kubernetes-sigs/kustomize extractVersion=^kustomize/v(?<version>.+)$
+ARG KUSTOMIZE_VERSION=5.8.3
+# renovate: datasource=github-releases depName=derailed/k9s extractVersion=^v(?<version>.+)$
+ARG K9S_VERSION=0.51.0
+# renovate: datasource=github-releases depName=int128/kubelogin extractVersion=^v(?<version>.+)$
+ARG KUBELOGIN_VERSION=1.36.4
+
+RUN set -eux; \
+    ARCH=$(dpkg --print-architecture); \
+    WORK=$(mktemp -d); cd "$WORK"; \
+    # kustomize
+    base="https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv${KUSTOMIZE_VERSION}"; \
+    f="kustomize_v${KUSTOMIZE_VERSION}_linux_${ARCH}.tar.gz"; \
+    curl -fsSLO "$base/$f"; \
+    curl -fsSL "$base/checksums.txt" | grep " $f\$" | sha256sum -c; \
+    tar -xzf "$f" kustomize; \
+    install -m 0755 kustomize /usr/local/bin/kustomize; \
+    # k9s
+    base="https://github.com/derailed/k9s/releases/download/v${K9S_VERSION}"; \
+    f="k9s_Linux_${ARCH}.tar.gz"; \
+    curl -fsSLO "$base/$f"; \
+    curl -fsSL "$base/checksums.sha256" | grep " $f\$" | sha256sum -c; \
+    tar -xzf "$f" k9s; \
+    install -m 0755 k9s /usr/local/bin/k9s; \
+    # kubelogin, installed as the kubectl oidc-login plugin
+    base="https://github.com/int128/kubelogin/releases/download/v${KUBELOGIN_VERSION}"; \
+    f="kubelogin_linux_${ARCH}.zip"; \
+    curl -fsSLO "$base/$f"; \
+    curl -fsSLO "$base/$f.sha256"; \
+    sha256sum -c "$f.sha256"; \
+    unzip -q "$f" kubelogin; \
+    install -m 0755 kubelogin /usr/local/bin/kubectl-oidc_login; \
+    cd /; rm -rf "$WORK"
+
+# yamllint in its own venv (Ubuntu 24.04 blocks global pip installs)
+# renovate: datasource=pypi depName=yamllint
+ARG YAMLLINT_VERSION=1.38.0
+RUN python3 -m venv /opt/yamllint \
+    && /opt/yamllint/bin/pip install --no-cache-dir "yamllint==${YAMLLINT_VERSION}" \
+    && ln -sf /opt/yamllint/bin/yamllint /usr/local/bin/yamllint
 
 # Final stage so every other image builds the plain base layer without specifying a target.
 FROM base AS default

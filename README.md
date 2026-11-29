@@ -26,6 +26,7 @@ Features are opt-in add-ons that layer on top of any base image. Add them to you
 | Feature | Reference | What it adds |
 |---------|-----------|--------------|
 | [`local-ai`](features/src/local-ai/README.md) | `ghcr.io/dever-labs/devcontainers/features/local-ai:1` | Aider, Codex CLI, Copilot CLI, Claude Code, Continue.dev — connected to host Ollama |
+| [`gh-volume`](features/src/gh-volume/README.md), [`copilot-volume`](features/src/copilot-volume/README.md), [`claude-volume`](features/src/claude-volume/README.md) | `ghcr.io/dever-labs/devcontainers/features/<name>:1` | One shared login volume per CLI (gh, Copilot CLI, Claude Code). Already in every image; add the ones you need only to repos that use a different base image. |
 | [`agent-personas`](features/src/agent-personas/README.md) | `ghcr.io/dever-labs/devcontainers/features/agent-personas:1` | Shared read-only review agents. Already in every image; add it only to repos that use a different base image. |
 | [`devx`](https://github.com/dever-labs/devx/blob/main/docs/install.md) | `ghcr.io/dever-labs/devx/cli:1` | Installs the `devx` developer orchestration CLI (`devx ai`, `devx dev`, `devx doctor`, ...). Published from [dever-labs/devx](https://github.com/dever-labs/devx), not this repo. Already in every image. Option `version` selects the release tag. |
 | [`openbao-secrets`](features/src/openbao-secrets/README.md) | `ghcr.io/dever-labs/devcontainers/features/openbao-secrets:1` | Optional, generic: OpenBao CLI + `secrets-gh-login` to fetch a GitHub token from a server you configure via env vars. Not in any image; no built-in server. |
@@ -118,7 +119,16 @@ Docker volumes are OS-agnostic — this works on macOS, Linux, and Windows witho
 
 Images no longer forward `GITHUB_TOKEN` from your host: an expired host token used to override the working credentials. See [docs/github-auth.md](docs/github-auth.md). Automated environments (Copilot coding agent) still provide `GITHUB_TOKEN` themselves, and `gh` honours it.
 
-Copilot CLI credentials persist the same way through a second shared volume, `dever-labs-copilot` (mounted at `~/.copilot`): run `copilot /login` once.
+The AI CLIs persist the same way, each through its own shared volume — log in once in any container:
+
+| Volume | Mount | Log in with |
+|--------|-------|-------------|
+| `dever-labs-copilot` | `~/.copilot` | `copilot /login` |
+| `dever-labs-claude` | `~/.claude` | `claude` (follow the prompts) |
+
+Each volume comes from its own feature ([`gh-volume`](features/src/gh-volume/README.md), [`copilot-volume`](features/src/copilot-volume/README.md), [`claude-volume`](features/src/claude-volume/README.md)), and only that tool's directory is persisted; the rest of the home directory still comes fresh from the image. Each feature creates its mount point owned by `vscode`, so a newly created volume is writable without a `chown` workaround. A volume an older image created root-owned is fixed on its own while still empty; one that already has contents needs `sudo chown -R vscode:vscode <dir>` once. `claude-volume` also sets `CLAUDE_CONFIG_DIR=/home/vscode/.claude`, as [Anthropic recommends](https://code.claude.com/docs/en/devcontainer#persist-authentication-and-settings-across-rebuilds), so Claude Code keeps all of its state, including `.claude.json`, in the volume.
+
+> **Only open trusted repositories with these images.** The login volumes are shared by every container, so any repo opened with a dever-labs image (its setup scripts, dependencies, or an agent) can read your gh, Copilot and Claude logins.
 
 → [Full authentication guide](docs/github-auth.md)
 
@@ -136,7 +146,7 @@ ghcr.io/dever-labs/devcontainers/dotnet-dev:latest   [public]
 
 On push to `main`, only images affected by the change are rebuilt (changes to `images/Dockerfile`, `images/scripts/`, or `features/` rebuild all). All images are also rebuilt weekly to pick up base-image security updates. A `workflow_dispatch` input lets you rebuild a single named image.
 
-Pull requests build each affected image (amd64, no push) and run `.github/scripts/smoke-test.sh` to check the expected tools are on `PATH`.
+Pull requests build each affected image (amd64, no push) against the in-repo features and run `.github/scripts/smoke-test.sh` to check the expected tools are on `PATH` and the credential mount points are owned by `vscode`.
 
 ### Image tags
 
@@ -154,7 +164,7 @@ Package visibility on GHCR persists across pushes — set each image to public o
 
 For each image, go to **github.com/orgs/dever-labs/packages**, open the package, and under **Package settings → Change visibility → Public**.
 
-Do this once per image (7 images) after its first CI build.
+Do this once per image after its first CI build, and once per feature package (`ghcr.io/dever-labs/devcontainers/features/<name>`) after it is first published — including `gh-volume`, `copilot-volume` and `claude-volume`. Until then, repos outside the org can't pull them.
 
 ## Adding a new image
 
