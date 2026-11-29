@@ -11,14 +11,13 @@ set -euo pipefail
 
 DIR=/home/vscode/.copilot
 
-# Registry of dever-labs volume mount points, read by the image smoke test
-mkdir -p /usr/local/share/dever-labs-volumes
-echo "$DIR" > /usr/local/share/dever-labs-volumes/copilot-volume
-
+# Without a vscode user nothing could write to the volume (and claude-volume would point
+# CLAUDE_CONFIG_DIR at an unwritable directory), so fail the build instead of half-working.
 if ! id vscode >/dev/null 2>&1; then
-  echo "copilot-volume: no vscode user in this image; the volume mounts at $DIR, skipping mount-point setup" >&2
-  exit 0
+  echo "copilot-volume: this image has no vscode user; the volume mounts at $DIR and needs remoteUser vscode" >&2
+  exit 1
 fi
 parent=$(dirname "$DIR")
 [ "$parent" = /home/vscode ] || install -d -o vscode -g vscode "$parent"
-install -d -o vscode -g vscode "$DIR"
+# 0700: the directory holds a login token, so only vscode may read it
+install -d -m 0700 -o vscode -g vscode "$DIR"

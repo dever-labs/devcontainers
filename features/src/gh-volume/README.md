@@ -10,7 +10,7 @@ Every dever-labs image already includes this feature. Add it yourself only on a 
 }
 ```
 
-The mount target is fixed to `/home/vscode` (feature mounts can't follow `remoteUser`), so use it on images whose `remoteUser` is `vscode`. The mount point is created owned by `vscode`, so a new volume is writable without a `chown`. A volume an older image created root-owned is fixed on its own if it is still empty (Docker re-applies the image's ownership to an empty volume); if one with contents is root-owned, run `sudo chown -R vscode:vscode ~/.config/gh` once.
+The mount target is fixed to `/home/vscode` (feature mounts can't follow `remoteUser`), so the image needs a `vscode` user (the build fails without one) and `remoteUser` `vscode`. The mount point is created owned by `vscode` and readable only by it, so a new volume is writable without a `chown`. A volume an older image created root-owned is fixed on its own if it is still empty (Docker re-applies the image's ownership to an empty volume); if one with contents is root-owned, run `sudo chown -R vscode:vscode ~/.config/gh` once.
 
 **Trusted repositories only.** The volume is shared by every container that mounts it, so any repo you open with it (its setup scripts, its dependencies, an agent running without permission prompts) can read the login. If you suspect a login leaked, revoke it with the provider and remove the volume ([Resetting credentials](../../../docs/github-auth.md#resetting-credentials)).
 
