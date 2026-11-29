@@ -24,7 +24,9 @@ Docker named volumes are host-OS-agnostic — this works identically on **macOS*
 
 Every image also mounts a shared volume per AI CLI: `dever-labs-copilot` at `~/.copilot` and `dever-labs-claude` at `~/.claude`. Log in once inside any container (`copilot /login`, `claude`) and the CLI stays authenticated in all of them. The `agent-personas` feature keeps its review agents in `~/.copilot` as well.
 
-Claude Code keeps its `~/.claude.json` (folder trust, onboarding state) outside the volume, one per container, so containers running Claude at the same time don't overwrite each other's copy. After a rebuild Claude is still logged in but asks about theme and folder trust again.
+The images set `CLAUDE_CONFIG_DIR=/home/vscode/.claude`, so Claude Code's `.claude.json` (onboarding state, folder trust) is kept in the volume too and Claude doesn't repeat first-launch setup after a rebuild.
+
+Because the volumes are shared, any repo opened with a dever-labs image can read these logins: only open repositories you trust. In GitHub Codespaces the volumes don't carry over between codespaces; see the [feature README](../features/src/credential-volumes/README.md#github-codespaces).
 
 All three volumes come from the [`credential-volumes`](../features/src/credential-volumes/README.md) feature, which every dever-labs image includes, so repos on a dever-labs image inherit the mounts — don't repeat them. Repos on a different base image add the feature:
 
@@ -70,7 +72,9 @@ volumes:
 To clear stored credentials and start fresh:
 
 ```bash
-docker volume rm dever-labs-gh-config
+docker volume rm dever-labs-gh-config      # gh
+docker volume rm dever-labs-copilot        # Copilot CLI
+docker volume rm dever-labs-claude         # Claude Code
 ```
 
-The next time you open a devcontainer, run `gh auth login` again.
+Stop the containers that use a volume first. The next time you open a devcontainer, log in again (`gh auth login`, `copilot /login`, `claude`).

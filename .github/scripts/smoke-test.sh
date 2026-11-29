@@ -53,5 +53,11 @@ else
   echo "FAIL credential-volumes not installed ($list missing)" >&2
   fail=1
 fi
+if [ "${CLAUDE_CONFIG_DIR:-}" = /home/vscode/.claude ]; then
+  echo "ok   CLAUDE_CONFIG_DIR=$CLAUDE_CONFIG_DIR"
+else
+  echo "FAIL CLAUDE_CONFIG_DIR is '${CLAUDE_CONFIG_DIR:-}', expected /home/vscode/.claude" >&2
+  fail=1
+fi
 
 exit $fail

@@ -126,9 +126,9 @@ The AI CLIs persist the same way, each through its own shared volume — log in 
 | `dever-labs-copilot` | `~/.copilot` | `copilot /login` |
 | `dever-labs-claude` | `~/.claude` | `claude` (follow the prompts) |
 
-The volumes come from the [`credential-volumes`](features/src/credential-volumes/README.md) feature. It creates the mount points owned by `vscode`, so a newly created volume is writable without a `chown` workaround, and at container start it hands back to `vscode` any volume an older image created root-owned. It also handles repos whose `remoteUser` isn't `vscode`; see the feature README.
+The volumes come from the [`credential-volumes`](features/src/credential-volumes/README.md) feature. It creates the mount points owned by `vscode`, so a newly created volume is writable without a `chown` workaround, and at container start it hands back to `vscode` any volume an older image created root-owned. It also sets `CLAUDE_CONFIG_DIR=/home/vscode/.claude`, as [Anthropic recommends](https://code.claude.com/docs/en/devcontainer#persist-authentication-and-settings-across-rebuilds), so Claude Code keeps all of its state, including `.claude.json`, in the volume.
 
-Claude Code's login and `~/.claude` (settings, agents, commands) are shared. Its `~/.claude.json` (folder trust, onboarding state) stays per container, so containers running Claude at the same time don't overwrite each other's copy. After a rebuild Claude is still logged in but asks about theme and folder trust again.
+> **Only open trusted repositories with these images.** The login volumes are shared by every container, so any repo opened with a dever-labs image (its setup scripts, dependencies, or an agent) can read your gh, Copilot and Claude logins.
 
 → [Full authentication guide](docs/github-auth.md)
 
