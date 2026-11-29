@@ -126,9 +126,9 @@ The AI CLIs persist the same way, each through its own shared volume — log in 
 | `dever-labs-copilot` | `~/.copilot` | `copilot /login` |
 | `dever-labs-claude` | `~/.claude` | `claude` (follow the prompts) |
 
-The volumes come from the [`credential-volumes`](features/src/credential-volumes/README.md) feature, which creates the mount points owned by `vscode`, so a newly created volume is writable without a `chown` workaround. A volume created root-owned by an older image stays that way; fix it once with `sudo chown -R vscode:vscode ~/.claude` (or the affected directory).
+The volumes come from the [`credential-volumes`](features/src/credential-volumes/README.md) feature. It creates the mount points owned by `vscode`, so a newly created volume is writable without a `chown` workaround, and at container start it hands back to `vscode` any volume an older image created root-owned.
 
-Claude Code's login and `~/.claude` (settings, agents, commands) are shared; its `~/.claude.json` (folder trust, onboarding state) stays per container, so two containers running Claude at the same time can't overwrite each other's state. After a rebuild Claude is still logged in but asks about theme and folder trust again.
+Claude Code's login and `~/.claude` (settings, agents, commands) are shared. Its `~/.claude.json` (folder trust, onboarding state) stays per container, so containers running Claude at the same time don't overwrite each other's copy. After a rebuild Claude is still logged in but asks about theme and folder trust again.
 
 → [Full authentication guide](docs/github-auth.md)
 

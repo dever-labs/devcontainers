@@ -24,7 +24,7 @@ Docker named volumes are host-OS-agnostic — this works identically on **macOS*
 
 Every image also mounts a shared volume per AI CLI: `dever-labs-copilot` at `~/.copilot` and `dever-labs-claude` at `~/.claude`. Log in once inside any container (`copilot /login`, `claude`) and the CLI stays authenticated in all of them. The `agent-personas` feature keeps its review agents in `~/.copilot` as well.
 
-Claude Code keeps its `~/.claude.json` (folder trust, onboarding state) outside the volume, one per container, so containers running Claude at the same time can't overwrite each other's state. After a rebuild Claude is still logged in but asks about theme and folder trust again.
+Claude Code keeps its `~/.claude.json` (folder trust, onboarding state) outside the volume, one per container, so containers running Claude at the same time don't overwrite each other's copy. After a rebuild Claude is still logged in but asks about theme and folder trust again.
 
 All three volumes come from the [`credential-volumes`](../features/src/credential-volumes/README.md) feature, which every dever-labs image includes, so repos on a dever-labs image inherit the mounts — don't repeat them. Repos on a different base image add the feature:
 

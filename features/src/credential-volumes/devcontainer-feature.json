@@ -22,6 +22,8 @@
     }
   ],
 
+  "postStartCommand": "credential-volumes-fix-owner",
+
   "installsAfter": [
     "ghcr.io/devcontainers/features/common-utils"
   ]

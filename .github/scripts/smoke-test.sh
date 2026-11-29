@@ -37,14 +37,20 @@ fi
 
 # Shared credential volumes (credential-volumes feature): the mount points must be owned by
 # vscode, so a freshly created volume is writable by the CLIs that store logins in it.
-for d in /home/vscode/.config/gh /home/vscode/.copilot /home/vscode/.claude; do
-  owner=$(stat -c %U "$d" 2>/dev/null)
-  if [ "$owner" = vscode ]; then
-    echo "ok   $d owned by vscode"
-  else
-    echo "FAIL $d owned by '${owner:-missing}', expected vscode" >&2
-    fail=1
-  fi
-done
+list=/usr/local/share/credential-volumes/mount-points
+if [ -s "$list" ]; then
+  while read -r d; do
+    owner=$(stat -c %U "$d" 2>/dev/null)
+    if [ "$owner" = vscode ]; then
+      echo "ok   $d owned by vscode"
+    else
+      echo "FAIL $d owned by '${owner:-missing}', expected vscode" >&2
+      fail=1
+    fi
+  done < "$list"
+else
+  echo "FAIL credential-volumes not installed ($list missing)" >&2
+  fail=1
+fi
 
 exit $fail

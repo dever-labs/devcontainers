@@ -44,6 +44,15 @@ RUN chmod +x /usr/local/bin/k3d-cluster-init
 
 # infra-dev only (build.target = infra): GitOps, Kubernetes manifest tooling and extra cloud CLIs.
 FROM base AS infra
+# Google Cloud CLI from Google's signed apt repository, plus python3-venv for yamllint below.
+# First in the stage: it is the largest layer, and a bump to any pinned tool below doesn't rebuild it.
+RUN curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /etc/apt/keyrings/google-cloud.gpg \
+    && echo "deb [signed-by=/etc/apt/keyrings/google-cloud.gpg] https://packages.cloud.google.com/apt cloud-sdk main" \
+       > /etc/apt/sources.list.d/google-cloud-sdk.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends google-cloud-cli python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+
 # renovate: datasource=github-releases depName=argoproj/argo-cd
 ARG ARGOCD_VERSION=v3.5.5
 # renovate: datasource=github-releases depName=fluxcd/flux2 extractVersion=^v(?<version>.+)$
@@ -70,15 +79,13 @@ RUN set -eux; \
     install -m 0755 hcloud /usr/local/bin/hcloud; \
     cd /; rm -rf "$WORK"
 
-# Kubernetes manifest tooling: standalone kustomize, k9s, kubelogin (kubectl oidc-login) and yamllint.
+# Kubernetes manifest tooling: standalone kustomize, k9s and kubelogin (kubectl oidc-login).
 # renovate: datasource=github-releases depName=kubernetes-sigs/kustomize extractVersion=^kustomize/v(?<version>.+)$
 ARG KUSTOMIZE_VERSION=5.8.3
 # renovate: datasource=github-releases depName=derailed/k9s extractVersion=^v(?<version>.+)$
 ARG K9S_VERSION=0.51.0
 # renovate: datasource=github-releases depName=int128/kubelogin extractVersion=^v(?<version>.+)$
 ARG KUBELOGIN_VERSION=1.36.4
-# renovate: datasource=pypi depName=yamllint
-ARG YAMLLINT_VERSION=1.38.0
 
 RUN set -eux; \
     ARCH=$(dpkg --print-architecture); \
@@ -107,15 +114,10 @@ RUN set -eux; \
     install -m 0755 kubelogin /usr/local/bin/kubectl-oidc_login; \
     cd /; rm -rf "$WORK"
 
-# Google Cloud CLI from Google's signed apt repository, plus python3-venv for yamllint in the
-# same apt round. yamllint gets its own venv (Ubuntu 24.04 blocks global pip installs).
-RUN curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /etc/apt/keyrings/google-cloud.gpg \
-    && echo "deb [signed-by=/etc/apt/keyrings/google-cloud.gpg] https://packages.cloud.google.com/apt cloud-sdk main" \
-       > /etc/apt/sources.list.d/google-cloud-sdk.list \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends google-cloud-cli python3-venv \
-    && rm -rf /var/lib/apt/lists/* \
-    && python3 -m venv /opt/yamllint \
+# yamllint in its own venv (Ubuntu 24.04 blocks global pip installs)
+# renovate: datasource=pypi depName=yamllint
+ARG YAMLLINT_VERSION=1.38.0
+RUN python3 -m venv /opt/yamllint \
     && /opt/yamllint/bin/pip install --no-cache-dir "yamllint==${YAMLLINT_VERSION}" \
     && ln -sf /opt/yamllint/bin/yamllint /usr/local/bin/yamllint
 
