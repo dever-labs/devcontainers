@@ -26,13 +26,15 @@ Every image also mounts a shared volume per AI CLI: `dever-labs-copilot` at `~/.
 
 The images set `CLAUDE_CONFIG_DIR=/home/vscode/.claude`, so Claude Code's `.claude.json` (onboarding state, folder trust) is kept in the volume too and Claude doesn't repeat first-launch setup after a rebuild.
 
-Because the volumes are shared, any repo opened with a dever-labs image can read these logins: only open repositories you trust. In GitHub Codespaces the volumes don't carry over between codespaces; see the [feature README](../features/src/credential-volumes/README.md#github-codespaces).
+Because the volumes are shared, any repo opened with a dever-labs image can read these logins: only open repositories you trust. In GitHub Codespaces the volumes don't carry over between codespaces; see the [`claude-volume` README](../features/src/claude-volume/README.md#github-codespaces).
 
-All three volumes come from the [`credential-volumes`](../features/src/credential-volumes/README.md) feature, which every dever-labs image includes, so repos on a dever-labs image inherit the mounts — don't repeat them. Repos on a different base image add the feature:
+Each volume comes from its own feature (`gh-volume`, `copilot-volume`, `claude-volume`), which every dever-labs image includes, so repos on a dever-labs image inherit the mounts — don't repeat them. Repos on a different base image add the ones they need:
 
 ```jsonc
 "features": {
-  "ghcr.io/dever-labs/devcontainers/features/credential-volumes:1": {}
+  "ghcr.io/dever-labs/devcontainers/features/gh-volume:1": {},
+  "ghcr.io/dever-labs/devcontainers/features/copilot-volume:1": {},
+  "ghcr.io/dever-labs/devcontainers/features/claude-volume:1": {}
 }
 ```
 
@@ -42,7 +44,7 @@ When running as a GitHub Copilot coding agent or similar automated environment, 
 
 ## Adding auth to a new service repo
 
-Repos on a dever-labs image need nothing. On another base image, add the `credential-volumes` feature (above), or for image-only devcontainers (no `docker-compose.yml`) add the mount yourself to `.devcontainer/devcontainer.json`:
+Repos on a dever-labs image need nothing. On another base image, add the `gh-volume` feature (above), or for image-only devcontainers (no `docker-compose.yml`) add the mount yourself to `.devcontainer/devcontainer.json`:
 
 ```jsonc
 {

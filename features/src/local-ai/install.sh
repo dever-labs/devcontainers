@@ -34,7 +34,8 @@ chmod +x /usr/local/bin/dever
 # When a named volume is mounted over a directory, Docker seeds the volume
 # from the image on first use — so ownership set here is preserved in the volume.
 # Without this, Docker creates the mount point as root and tools fail to write.
-# The gh, Copilot and Claude mount points come from the credential-volumes feature.
+# The gh, Copilot and Claude mount points come from the gh-volume, copilot-volume and
+# claude-volume features.
 TARGET_HOME="${_REMOTE_USER_HOME:-/home/vscode}"
 TARGET_USER="${_REMOTE_USER:-vscode}"
 mkdir -p "${TARGET_HOME}/.codex" "${TARGET_HOME}/.continue"

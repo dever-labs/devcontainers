@@ -35,24 +35,24 @@ if [ ! -f /etc/agent-personas/agents/security.agent.md ]; then
   fail=1
 fi
 
-# Shared credential volumes (credential-volumes feature): the mount points must be owned by
-# vscode, so a freshly created volume is writable by the CLIs that store logins in it.
-list=/usr/local/share/credential-volumes/mount-points
-if [ -s "$list" ]; then
-  while read -r rel; do
-    d="/home/vscode/$rel"
-    owner=$(stat -c %U "$d" 2>/dev/null)
-    if [ "$owner" = vscode ]; then
-      echo "ok   $d owned by vscode"
-    else
-      echo "FAIL $d owned by '${owner:-missing}', expected vscode" >&2
-      fail=1
-    fi
-  done < "$list"
-else
-  echo "FAIL credential-volumes not installed ($list missing)" >&2
-  fail=1
-fi
+# Login volumes (gh-volume, copilot-volume, claude-volume features): each mount point must be
+# owned by vscode, so a freshly created volume is writable by the CLI that stores its login there.
+registry=/usr/local/share/dever-labs-volumes
+for id in gh-volume copilot-volume claude-volume; do
+  if [ ! -s "$registry/$id" ]; then
+    echo "FAIL $id not installed ($registry/$id missing)" >&2
+    fail=1
+    continue
+  fi
+  d=$(cat "$registry/$id")
+  owner=$(stat -c %U "$d" 2>/dev/null)
+  if [ "$owner" = vscode ]; then
+    echo "ok   $d owned by vscode"
+  else
+    echo "FAIL $d owned by '${owner:-missing}', expected vscode" >&2
+    fail=1
+  fi
+done
 if [ "${CLAUDE_CONFIG_DIR:-}" = /home/vscode/.claude ]; then
   echo "ok   CLAUDE_CONFIG_DIR=$CLAUDE_CONFIG_DIR"
 else

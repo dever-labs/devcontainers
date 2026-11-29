@@ -1,0 +1,20 @@
+{
+  "id": "gh-volume",
+  "version": "1.0.0",
+  "name": "GitHub CLI login volume",
+  "description": "Mounts the shared dever-labs-gh-config volume at ~/.config/gh so GitHub CLI stays logged in across every dever-labs devcontainer and rebuild (log in once with `gh auth login`). Meant for images whose remoteUser is vscode.",
+
+  "mounts": [
+    {
+      "source": "dever-labs-gh-config",
+      "target": "/home/vscode/.config/gh",
+      "type": "volume"
+    }
+  ],
+
+  "postStartCommand": "fix-volume-owner /home/vscode/.config/gh",
+
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}

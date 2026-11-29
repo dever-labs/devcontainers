@@ -16,7 +16,7 @@ Shared Docker volumes are included so sessions and credentials persist across co
 
 ## Persistent sessions (shared volumes)
 
-The feature mounts named volumes that survive container rebuilds and are shared across all devcontainers on the machine — authenticate once per tool and stay logged in everywhere. The gh, Copilot and Claude volumes come from the [`credential-volumes`](../credential-volumes/README.md) feature, which `local-ai` pulls in automatically; `local-ai` adds the Codex volume.
+The feature mounts named volumes that survive container rebuilds and are shared across all devcontainers on the machine — authenticate once per tool and stay logged in everywhere. The gh, Copilot and Claude volumes come from the [`gh-volume`](../gh-volume/README.md), [`copilot-volume`](../copilot-volume/README.md) and [`claude-volume`](../claude-volume/README.md) features, which `local-ai` pulls in automatically; `local-ai` adds the Codex volume itself.
 
 | Volume | Mount path | Used by |
 |--------|-----------|---------|

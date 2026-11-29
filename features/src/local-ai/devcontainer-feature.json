@@ -25,7 +25,9 @@
   "postStartCommand": "ai-connect",
 
   "dependsOn": {
-    "ghcr.io/dever-labs/devcontainers/features/credential-volumes:1": {}
+    "ghcr.io/dever-labs/devcontainers/features/gh-volume:1": {},
+    "ghcr.io/dever-labs/devcontainers/features/copilot-volume:1": {},
+    "ghcr.io/dever-labs/devcontainers/features/claude-volume:1": {}
   },
 
   "mounts": [
