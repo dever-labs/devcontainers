@@ -12,9 +12,6 @@
     }
   ],
 
-  "onCreateCommand": "fix-volume-owner /home/vscode/.config/gh",
-  "postStartCommand": "fix-volume-owner /home/vscode/.config/gh",
-
   "installsAfter": [
     "ghcr.io/devcontainers/features/common-utils"
   ]

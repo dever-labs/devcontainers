@@ -63,10 +63,6 @@ jobs:
       # uses the in-repo features (local feature refs must sit beside devcontainer.json).
       - name: Stage image with local features
         run: |
-          # Every *-volume feature ships its own copy of fix-volume-owner; keep them identical
-          for f in features/src/*-volume/fix-volume-owner; do
-            cmp features/src/gh-volume/fix-volume-owner "$f"
-          done
           STAGE=.ci-stage
           mkdir -p "$STAGE/.devcontainer"
           cp -r images/Dockerfile images/scripts .github/scripts/smoke-test.sh "$STAGE/"

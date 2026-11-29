@@ -53,20 +53,6 @@ for id in gh-volume copilot-volume claude-volume; do
     fail=1
   fi
 done
-# fix-volume-owner must hand a root-owned file inside a volume back to vscode (the repair for
-# volumes created by older images); CI volumes are always new, so exercise it on a scratch dir.
-scratch=$(mktemp -d)
-touch "$scratch/hosts.yml"
-sudo -n chown root:root "$scratch/hosts.yml"
-fix-volume-owner "$scratch" >/dev/null
-if [ "$(stat -c %U "$scratch/hosts.yml")" = vscode ]; then
-  echo "ok   fix-volume-owner repairs root-owned files"
-else
-  echo "FAIL fix-volume-owner left $scratch/hosts.yml owned by $(stat -c %U "$scratch/hosts.yml")" >&2
-  fail=1
-fi
-rm -rf "$scratch"
-
 if [ "${CLAUDE_CONFIG_DIR:-}" = /home/vscode/.claude ]; then
   echo "ok   CLAUDE_CONFIG_DIR=$CLAUDE_CONFIG_DIR"
 else

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Create the mount point for the dever-labs-gh-config volume, owned by vscode, and install the
-# start-up ownership repair. Runs once at image build time (not at container start).
+# Create the mount point for the dever-labs-gh-config volume, owned by vscode.
+# Runs once at image build time (not at container start).
 #
 # Docker seeds a named volume from the image directory on first use, so ownership set
 # here is carried into a fresh volume. Without it Docker creates the mount point
@@ -10,8 +10,6 @@ set -euo pipefail
 # /home/vscode (feature mounts can't follow remoteUser).
 
 DIR=/home/vscode/.config/gh
-
-install -m 0755 "$(dirname "$0")/fix-volume-owner" /usr/local/bin/fix-volume-owner
 
 # Registry of dever-labs volume mount points, read by the image smoke test
 mkdir -p /usr/local/share/dever-labs-volumes
