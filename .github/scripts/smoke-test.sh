@@ -39,7 +39,8 @@ fi
 # vscode, so a freshly created volume is writable by the CLIs that store logins in it.
 list=/usr/local/share/credential-volumes/mount-points
 if [ -s "$list" ]; then
-  while read -r d; do
+  while read -r rel; do
+    d="/home/vscode/$rel"
     owner=$(stat -c %U "$d" 2>/dev/null)
     if [ "$owner" = vscode ]; then
       echo "ok   $d owned by vscode"

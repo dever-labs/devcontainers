@@ -2,7 +2,7 @@
   "id": "credential-volumes",
   "version": "1.0.0",
   "name": "Shared Credential Volumes",
-  "description": "Mounts the shared dever-labs credential volumes (gh, GitHub Copilot CLI, Claude Code) so you log in once and stay logged in across every dever-labs devcontainer and rebuild. Mount targets assume the vscode user.",
+  "description": "Mounts the shared dever-labs credential volumes (gh, GitHub Copilot CLI, Claude Code) so you log in once and stay logged in across every dever-labs devcontainer and rebuild.",
 
   "mounts": [
     {
@@ -22,7 +22,7 @@
     }
   ],
 
-  "postStartCommand": "credential-volumes-fix-owner",
+  "postStartCommand": "credential-volumes-start",
 
   "installsAfter": [
     "ghcr.io/devcontainers/features/common-utils"

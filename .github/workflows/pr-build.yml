@@ -60,7 +60,8 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       # Unmerged feature changes are not on GHCR yet, so stage a copy of the image config that
-      # uses the in-repo features (local feature refs must sit beside devcontainer.json).
+      # uses the in-repo features (local feature refs must sit beside devcontainer.json). Refs
+      # inside the features (dependsOn) are rewritten too; they resolve against .devcontainer.
       - name: Stage image with local features
         run: |
           STAGE=.ci-stage
@@ -70,7 +71,11 @@ jobs:
           for dir in features/src/*/; do
             id=$(basename "$dir")
             cp -r "$dir" "$STAGE/.devcontainer/$id"
-            sed -i "s|ghcr.io/dever-labs/devcontainers/features/$id:1|./$id|" "$STAGE/.devcontainer/devcontainer.json"
+          done
+          for dir in features/src/*/; do
+            id=$(basename "$dir")
+            sed -i "s|ghcr.io/dever-labs/devcontainers/features/$id:1|./$id|" \
+              "$STAGE/.devcontainer/devcontainer.json" "$STAGE"/.devcontainer/*/devcontainer-feature.json
           done
 
       - name: Build and smoke test ${{ matrix.image }} (amd64, no push)
