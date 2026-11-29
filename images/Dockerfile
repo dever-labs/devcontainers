@@ -42,16 +42,6 @@ RUN set -eux; \
 COPY scripts/k3d-cluster-init /usr/local/bin/k3d-cluster-init
 RUN chmod +x /usr/local/bin/k3d-cluster-init
 
-# Mount points for the shared credential volumes (see images/*/devcontainer.json). A named
-# volume is seeded from the image directory on first use, so creating them here owned by
-# vscode keeps a fresh volume writable; without it Docker creates it root-owned.
-RUN install -d -o vscode -g vscode /home/vscode/.config /home/vscode/.config/gh \
-      /home/vscode/.copilot /home/vscode/.claude
-
-# Keep all Claude Code state, including ~/.claude.json, in the dever-labs-claude volume. Set as
-# an image ENV (not remoteEnv) so it also applies to `docker exec` and other non-IDE processes.
-ENV CLAUDE_CONFIG_DIR=/home/vscode/.claude
-
 # infra-dev only (build.target = infra): GitOps, Kubernetes manifest tooling and extra cloud CLIs.
 FROM base AS infra
 # renovate: datasource=github-releases depName=argoproj/argo-cd
@@ -117,21 +107,17 @@ RUN set -eux; \
     install -m 0755 kubelogin /usr/local/bin/kubectl-oidc_login; \
     cd /; rm -rf "$WORK"
 
-# yamllint in its own venv (Ubuntu 24.04 blocks global pip installs)
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3-venv \
-    && rm -rf /var/lib/apt/lists/* \
-    && python3 -m venv /opt/yamllint \
-    && /opt/yamllint/bin/pip install --no-cache-dir "yamllint==${YAMLLINT_VERSION}" \
-    && ln -sf /opt/yamllint/bin/yamllint /usr/local/bin/yamllint
-
-# Google Cloud CLI from Google's signed apt repository
+# Google Cloud CLI from Google's signed apt repository, plus python3-venv for yamllint in the
+# same apt round. yamllint gets its own venv (Ubuntu 24.04 blocks global pip installs).
 RUN curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg --dearmor -o /etc/apt/keyrings/google-cloud.gpg \
     && echo "deb [signed-by=/etc/apt/keyrings/google-cloud.gpg] https://packages.cloud.google.com/apt cloud-sdk main" \
        > /etc/apt/sources.list.d/google-cloud-sdk.list \
     && apt-get update \
-    && apt-get install -y --no-install-recommends google-cloud-cli \
-    && rm -rf /var/lib/apt/lists/*
+    && apt-get install -y --no-install-recommends google-cloud-cli python3-venv \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m venv /opt/yamllint \
+    && /opt/yamllint/bin/pip install --no-cache-dir "yamllint==${YAMLLINT_VERSION}" \
+    && ln -sf /opt/yamllint/bin/yamllint /usr/local/bin/yamllint
 
 # Final stage so every other image builds the plain base layer without specifying a target.
 FROM base AS default

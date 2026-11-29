@@ -30,24 +30,15 @@ curl -fsSL "https://raw.githubusercontent.com/dever-labs/devcontainers/main/scri
   -o /usr/local/bin/dever
 chmod +x /usr/local/bin/dever
 
-# Pre-create credential directories owned by the container user.
+# Pre-create the local-ai config directories owned by the container user.
 # When a named volume is mounted over a directory, Docker seeds the volume
 # from the image on first use — so ownership set here is preserved in the volume.
 # Without this, Docker creates the mount point as root and tools fail to write.
+# The gh, Copilot and Claude mount points come from the credential-volumes feature.
 TARGET_HOME="${_REMOTE_USER_HOME:-/home/vscode}"
 TARGET_USER="${_REMOTE_USER:-vscode}"
-mkdir -p \
-  "${TARGET_HOME}/.codex" \
-  "${TARGET_HOME}/.claude" \
-  "${TARGET_HOME}/.copilot" \
-  "${TARGET_HOME}/.continue" \
-  "${TARGET_HOME}/.config/gh"
-chown -R "${TARGET_USER}:${TARGET_USER}" \
-  "${TARGET_HOME}/.codex" \
-  "${TARGET_HOME}/.claude" \
-  "${TARGET_HOME}/.copilot" \
-  "${TARGET_HOME}/.continue" \
-  "${TARGET_HOME}/.config/gh"
+mkdir -p "${TARGET_HOME}/.codex" "${TARGET_HOME}/.continue"
+chown -R "${TARGET_USER}:${TARGET_USER}" "${TARGET_HOME}/.codex" "${TARGET_HOME}/.continue"
 
 apt-get clean
 rm -rf /var/lib/apt/lists/*

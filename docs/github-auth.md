@@ -22,9 +22,17 @@ Docker named volumes are host-OS-agnostic — this works identically on **macOS*
 
 ## Copilot CLI
 
-Every image also mounts a shared volume per AI CLI: `dever-labs-copilot` at `~/.copilot` and `dever-labs-claude` at `~/.claude`. Log in once inside any container (`copilot /login`, `claude`) and the CLI stays authenticated in all of them. The images set `CLAUDE_CONFIG_DIR=/home/vscode/.claude` so Claude Code's settings file is kept in the volume too. The `agent-personas` feature keeps its review agents in `~/.copilot` as well.
+Every image also mounts a shared volume per AI CLI: `dever-labs-copilot` at `~/.copilot` and `dever-labs-claude` at `~/.claude`. Log in once inside any container (`copilot /login`, `claude`) and the CLI stays authenticated in all of them. The `agent-personas` feature keeps its review agents in `~/.copilot` as well.
 
-Repos that use a dever-labs image inherit these mounts — don't repeat them. Repos on a different base image can add the same `source=dever-labs-<name>,target=/home/vscode/<dir>,type=volume` entries to `mounts` (same `<remoteUser>` note as below); for the Claude volume, also set `"containerEnv": { "CLAUDE_CONFIG_DIR": "/home/vscode/.claude" }` so its settings file lands in the volume.
+Claude Code keeps its `~/.claude.json` (folder trust, onboarding state) outside the volume, one per container, so containers running Claude at the same time can't overwrite each other's state. After a rebuild Claude is still logged in but asks about theme and folder trust again.
+
+All three volumes come from the [`credential-volumes`](../features/src/credential-volumes/README.md) feature, which every dever-labs image includes, so repos on a dever-labs image inherit the mounts — don't repeat them. Repos on a different base image add the feature:
+
+```jsonc
+"features": {
+  "ghcr.io/dever-labs/devcontainers/features/credential-volumes:1": {}
+}
+```
 
 ## AI agents
 
@@ -32,7 +40,7 @@ When running as a GitHub Copilot coding agent or similar automated environment, 
 
 ## Adding auth to a new service repo
 
-For image-only devcontainers (no `docker-compose.yml`), add this to `.devcontainer/devcontainer.json`:
+Repos on a dever-labs image need nothing. On another base image, add the `credential-volumes` feature (above), or for image-only devcontainers (no `docker-compose.yml`) add the mount yourself to `.devcontainer/devcontainer.json`:
 
 ```jsonc
 {

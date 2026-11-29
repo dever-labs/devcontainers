@@ -16,16 +16,7 @@ Shared Docker volumes are included so sessions and credentials persist across co
 
 ## Persistent sessions (shared volumes)
 
-Add these named volumes to your project's `.devcontainer/devcontainer.json`. They survive container rebuilds and are shared across all devcontainers on the machine — authenticate once per tool and stay logged in everywhere.
-
-```jsonc
-"mounts": [
-  "source=dever-labs-gh-config,target=/home/vscode/.config/gh,type=volume",
-  "source=dever-labs-copilot,target=/home/vscode/.copilot,type=volume",
-  "source=dever-labs-claude,target=/home/vscode/.claude,type=volume",
-  "source=dever-labs-codex,target=/home/vscode/.codex,type=volume"
-]
-```
+The feature mounts named volumes that survive container rebuilds and are shared across all devcontainers on the machine — authenticate once per tool and stay logged in everywhere. The gh, Copilot and Claude volumes come from the [`credential-volumes`](../credential-volumes/README.md) feature, which `local-ai` pulls in automatically; `local-ai` adds the Codex volume.
 
 | Volume | Mount path | Used by |
 |--------|-----------|---------|

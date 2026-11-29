@@ -26,6 +26,7 @@ Features are opt-in add-ons that layer on top of any base image. Add them to you
 | Feature | Reference | What it adds |
 |---------|-----------|--------------|
 | [`local-ai`](features/src/local-ai/README.md) | `ghcr.io/dever-labs/devcontainers/features/local-ai:1` | Aider, Codex CLI, Copilot CLI, Claude Code, Continue.dev — connected to host Ollama |
+| [`credential-volumes`](features/src/credential-volumes/README.md) | `ghcr.io/dever-labs/devcontainers/features/credential-volumes:1` | Shared gh / Copilot CLI / Claude Code login volumes. Already in every image; add it only to repos that use a different base image. |
 | [`agent-personas`](features/src/agent-personas/README.md) | `ghcr.io/dever-labs/devcontainers/features/agent-personas:1` | Shared read-only review agents. Already in every image; add it only to repos that use a different base image. |
 | [`devx`](https://github.com/dever-labs/devx/blob/main/docs/install.md) | `ghcr.io/dever-labs/devx/cli:1` | Installs the `devx` developer orchestration CLI (`devx ai`, `devx dev`, `devx doctor`, ...). Published from [dever-labs/devx](https://github.com/dever-labs/devx), not this repo. Already in every image. Option `version` selects the release tag. |
 | [`openbao-secrets`](features/src/openbao-secrets/README.md) | `ghcr.io/dever-labs/devcontainers/features/openbao-secrets:1` | Optional, generic: OpenBao CLI + `secrets-gh-login` to fetch a GitHub token from a server you configure via env vars. Not in any image; no built-in server. |
@@ -125,7 +126,9 @@ The AI CLIs persist the same way, each through its own shared volume — log in 
 | `dever-labs-copilot` | `~/.copilot` | `copilot /login` |
 | `dever-labs-claude` | `~/.claude` | `claude` (follow the prompts) |
 
-The images set `CLAUDE_CONFIG_DIR=/home/vscode/.claude`, so Claude Code keeps all of its state, including the `~/.claude.json` settings file that otherwise lives outside the volume, in `dever-labs-claude`. The mount points are created in the image owned by `vscode`, so a newly created volume is writable without a `chown` workaround. A volume created root-owned by an older image stays that way; fix it once with `sudo chown -R vscode:vscode ~/.claude` (or the affected directory).
+The volumes come from the [`credential-volumes`](features/src/credential-volumes/README.md) feature, which creates the mount points owned by `vscode`, so a newly created volume is writable without a `chown` workaround. A volume created root-owned by an older image stays that way; fix it once with `sudo chown -R vscode:vscode ~/.claude` (or the affected directory).
+
+Claude Code's login and `~/.claude` (settings, agents, commands) are shared; its `~/.claude.json` (folder trust, onboarding state) stays per container, so two containers running Claude at the same time can't overwrite each other's state. After a rebuild Claude is still logged in but asks about theme and folder trust again.
 
 → [Full authentication guide](docs/github-auth.md)
 
@@ -143,7 +146,7 @@ ghcr.io/dever-labs/devcontainers/dotnet-dev:latest   [public]
 
 On push to `main`, only images affected by the change are rebuilt (changes to `images/Dockerfile`, `images/scripts/`, or `features/` rebuild all). All images are also rebuilt weekly to pick up base-image security updates. A `workflow_dispatch` input lets you rebuild a single named image.
 
-Pull requests build each affected image (amd64, no push) and run `.github/scripts/smoke-test.sh` to check the expected tools are on `PATH`.
+Pull requests build each affected image (amd64, no push) against the in-repo features and run `.github/scripts/smoke-test.sh` to check the expected tools are on `PATH` and the credential mount points are owned by `vscode`.
 
 ### Image tags
 
