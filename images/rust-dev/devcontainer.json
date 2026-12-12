@@ -54,6 +54,7 @@
         "github.copilot",
         "github.copilot-chat",
         "anthropics.claude-code",
+        "openai.chatgpt",
         // Rust
         "rust-lang.rust-analyzer",
         "tamasfe.even-better-toml"

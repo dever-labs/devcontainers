@@ -5,7 +5,7 @@ set -uo pipefail
 
 IMAGE="${1:?usage: smoke-test.sh <image-name>}"
 
-common=(git gh node npm copilot claude make devx)
+common=(git gh node npm copilot claude codex make devx)
 cluster=(docker kubectl helm k3d k3d-cluster-init)
 
 case "$IMAGE" in
@@ -26,6 +26,14 @@ for t in "${tools[@]}"; do
     echo "ok   $t -> $(command -v "$t")"
   else
     echo "FAIL $t not found on PATH" >&2
+    fail=1
+  fi
+done
+
+# The npm launchers can be on PATH even when their native packages are missing.
+for cli in codex claude copilot; do
+  if command -v "$cli" >/dev/null 2>&1 && ! "$cli" --version; then
+    echo "FAIL $cli could not start" >&2
     fail=1
   fi
 done

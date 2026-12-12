@@ -10,7 +10,7 @@ Pre-built devcontainer for Flutter applications — iOS, Android, Web, Linux, ma
 |------|---------|---------|
 | Flutter SDK | 3.41.9 (stable) | Framework + Dart SDK + toolchain |
 | Dart SDK | (bundled with Flutter) | Language runtime |
-| Node.js | 26 | Required for the Copilot CLI and Claude Code CLI (pinned in `images/flutter-dev/Dockerfile`) |
+| Node.js | 26 | Required for the Copilot, Claude Code and Codex CLIs (pinned in `images/Dockerfile`) |
 | git | latest | Source control |
 | GitHub CLI (`gh`) | 2.92 (patch auto-updates) | PRs, issues, releases, Actions |
 
@@ -21,6 +21,7 @@ Pre-built devcontainer for Flutter applications — iOS, Android, Web, Linux, ma
 | `github.copilot` | AI completions |
 | `github.copilot-chat` | AI chat and inline edits |
 | `anthropics.claude-code` | Claude Code agent |
+| `openai.chatgpt` | OpenAI Codex |
 | `dart-code.flutter` | Flutter tooling, hot reload, device management |
 | `dart-code.dart-code` | Dart language support, analysis, formatting |
 
@@ -74,13 +75,13 @@ add a volume mount to your service repo's `devcontainer.json`:
 ### AI agent use (Copilot coding agent / Claude Code)
 
 - GitHub auth comes from the shared `dever-labs-gh-config` volume: run `gh auth login` once ([docs/github-auth.md](github-auth.md)).
-- Claude Code and Copilot extensions are pre-installed.
+- Codex, Claude Code and Copilot extensions are pre-installed.
 - Agents can run `flutter test`, `flutter build`, `flutter analyze` without leaving the container.
 - The `flutter-pub-cache` volume keeps pub packages across rebuilds, speeding up agent workflows.
 
 ## Updating Flutter
 
-Edit `images/flutter-dev/Dockerfile` in a pull request:
+Edit the Flutter stage in `images/Dockerfile` in a pull request:
 
 ```dockerfile
 ARG FLUTTER_VERSION=3.41.9

@@ -50,6 +50,7 @@
         "github.copilot",
         "github.copilot-chat",
         "anthropics.claude-code",
+        "openai.chatgpt",
         // Go
         "golang.go"
       ]

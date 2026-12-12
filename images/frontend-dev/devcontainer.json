@@ -45,6 +45,7 @@
         "github.copilot",
         "github.copilot-chat",
         "anthropics.claude-code",
+        "openai.chatgpt",
         // Frontend
         "esbenp.prettier-vscode",
         "dbaeumer.vscode-eslint",

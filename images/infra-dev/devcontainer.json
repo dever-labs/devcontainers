@@ -57,6 +57,7 @@
         "github.copilot",
         "github.copilot-chat",
         "anthropics.claude-code",
+        "openai.chatgpt",
         // Infrastructure
         "hashicorp.terraform",
         "ms-kubernetes-tools.vscode-kubernetes-tools",

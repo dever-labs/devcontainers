@@ -50,6 +50,7 @@
         "github.copilot",
         "github.copilot-chat",
         "anthropics.claude-code",
+        "openai.chatgpt",
         // .NET
         "ms-dotnettools.csdevkit",
         "ms-dotnettools.csharp",

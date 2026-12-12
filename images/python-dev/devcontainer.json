@@ -52,6 +52,7 @@
         "github.copilot",
         "github.copilot-chat",
         "anthropics.claude-code",
+        "openai.chatgpt",
         // Python
         "ms-python.python",
         "ms-python.pylance",

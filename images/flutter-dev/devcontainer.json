@@ -9,7 +9,7 @@
   // NOTE: iOS builds require macOS and cannot run inside this Linux container.
   // Use a macOS GitHub Actions runner for iOS CI builds.
   "name": "flutter-dev",
-  "build": { "dockerfile": "Dockerfile", "context": "../" },
+  "build": { "dockerfile": "../Dockerfile", "context": "..", "target": "flutter" },
 
   "features": {
     "ghcr.io/devcontainers/features/git:1": {},
@@ -46,6 +46,7 @@
         "github.copilot",
         "github.copilot-chat",
         "anthropics.claude-code",
+        "openai.chatgpt",
         // Flutter & Dart
         "dart-code.flutter",
         "dart-code.dart-code"

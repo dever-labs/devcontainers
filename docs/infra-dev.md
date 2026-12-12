@@ -33,6 +33,7 @@ Pre-built devcontainer for infrastructure and platform engineering — Terraform
 | `github.copilot` | AI completions |
 | `github.copilot-chat` | AI chat and inline edits |
 | `anthropics.claude-code` | Claude Code agent |
+| `openai.chatgpt` | OpenAI Codex |
 | `hashicorp.terraform` | Terraform syntax, validation, formatting |
 | `ms-kubernetes-tools.vscode-kubernetes-tools` | Kubernetes resource explorer and kubectl integration |
 | `ms-azuretools.vscode-azureterraform` | Azure-specific Terraform tooling |
@@ -117,7 +118,7 @@ go test -v -timeout 30m ./...
 ### AI agent use (Copilot coding agent / Claude Code)
 
 - GitHub auth comes from the shared `dever-labs-gh-config` volume: run `gh auth login` once ([docs/github-auth.md](github-auth.md)).
-- Claude Code and Copilot extensions are pre-installed.
+- Codex, Claude Code and Copilot extensions are pre-installed.
 - Agents can run `terraform plan`, validate Kubernetes manifests with `kubectl apply --dry-run=client`, and iterate on Helm charts against the local k3d cluster without leaving the container.
 - Forward cloud credentials via `remoteEnv` in service-repo devcontainer for fully autonomous provisioning agents.
 

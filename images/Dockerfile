@@ -1,7 +1,7 @@
-# Shared base layer for every image except flutter-dev: Node.js, AI CLIs and k3d.
+# Shared Node.js and AI CLI layer for every image.
 # Stack-specific tooling (dotnet, go, python, ...) is added by devcontainer features
 # in each images/<name>/devcontainer.json. Build context is the images/ directory.
-FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04 AS base
+FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04 AS toolchain
 
 # Pinned for reproducible builds. Renovate (renovate.json) opens PRs for the annotated
 # versions below, so a bad upstream release only lands after CI passes and a human merges.
@@ -11,6 +11,8 @@ ARG NODE_MAJOR=26
 ARG COPILOT_CLI_VERSION=1.0.98
 # renovate: datasource=npm depName=@anthropic-ai/claude-code
 ARG CLAUDE_CODE_VERSION=2.1.302
+# renovate: datasource=npm depName=@openai/codex
+ARG CODEX_CLI_VERSION=0.175.0
 # renovate: datasource=github-releases depName=k3d-io/k3d
 ARG K3D_VERSION=v5.8.3
 
@@ -23,11 +25,14 @@ RUN apt-get update \
        > /etc/apt/sources.list.d/nodesource.list \
     && apt-get update \
     && apt-get install -y --no-install-recommends nodejs \
-    && npm install -g "@github/copilot@${COPILOT_CLI_VERSION}" "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
-    && ln -sf "$(npm prefix -g)/bin/copilot" /usr/local/bin/copilot \
-    && ln -sf "$(npm prefix -g)/bin/claude" /usr/local/bin/claude \
+    && npm install -g --prefix /usr/local --include=optional "@github/copilot@${COPILOT_CLI_VERSION}" "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_CLI_VERSION}" \
+    && claude --version \
+    && codex --version \
+    && copilot --version \
     && rm -rf /var/lib/apt/lists/*
 
+# Base layer for images that include local Kubernetes tooling.
+FROM toolchain AS base
 RUN set -eux; \
     ARCH=$(dpkg --print-architecture); \
     case "$ARCH" in amd64|arm64) ;; *) echo "Unsupported architecture: $ARCH" && exit 1 ;; esac; \
@@ -120,6 +125,42 @@ ARG YAMLLINT_VERSION=1.38.0
 RUN python3 -m venv /opt/yamllint \
     && /opt/yamllint/bin/pip install --no-cache-dir "yamllint==${YAMLLINT_VERSION}" \
     && ln -sf /opt/yamllint/bin/yamllint /usr/local/bin/yamllint
+
+FROM toolchain AS flutter
+# Install Flutter SDK directly — avoids relying on the devcontainers-contrib community
+# feature registry which is not reliably accessible from CI runners.
+# renovate: datasource=github-tags depName=flutter/flutter versioning=semver
+ARG FLUTTER_VERSION=3.41.9
+ARG FLUTTER_CHANNEL=stable
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    unzip \
+    xz-utils \
+    zip \
+    libglu1-mesa \
+    clang \
+    cmake \
+    ninja-build \
+    pkg-config \
+    libgtk-3-dev \
+    liblzma-dev \
+    libstdc++-12-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Download and install Flutter as the vscode user
+USER vscode
+RUN git clone --depth 1 --branch ${FLUTTER_VERSION} \
+    https://github.com/flutter/flutter.git /home/vscode/flutter
+
+ENV PATH="/home/vscode/flutter/bin:/home/vscode/flutter/bin/cache/dart-sdk/bin:${PATH}"
+
+# Pre-warm Flutter tool + web/linux artifacts so first use is fast
+RUN flutter config --no-analytics \
+    && flutter precache --web --linux \
+    && flutter --version
+
+USER root
 
 # Final stage so every other image builds the plain base layer without specifying a target.
 FROM base AS default

@@ -1,7 +1,7 @@
 {
   // Dev environment for working on this repo (images, features, CI scripts).
   // Based on the published node-dev image, which already ships Node, Copilot CLI,
-  // Claude Code, k3d, and the agent-personas feature.
+  // Claude Code, Codex CLI, k3d, and the agent-personas feature.
   "name": "devcontainers",
   "image": "ghcr.io/dever-labs/devcontainers/node-dev:latest",
 
@@ -23,6 +23,7 @@
         "github.copilot",
         "github.copilot-chat",
         "anthropics.claude-code",
+        "openai.chatgpt",
         "ms-azuretools.vscode-docker",
         "timonwong.shellcheck",
         "redhat.vscode-yaml",
