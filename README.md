@@ -1,6 +1,6 @@
 # dever-labs devcontainers
 
-Shared, pre-built devcontainer images for the dever-labs organisation — ready for **human developers** and **AI coding agents** (GitHub Copilot, Claude Code).
+Shared, pre-built devcontainer images for the dever-labs organisation — ready for **human developers** and **AI coding agents** (GitHub Copilot, Claude Code, Codex).
 
 All service repos reference an image from here. No per-repo builds, no drift between environments.
 
@@ -17,7 +17,7 @@ All service repos reference an image from here. No per-repo builds, no drift bet
 | [`infra-dev`](docs/infra-dev.md) | `docker pull ghcr.io/dever-labs/devcontainers/infra-dev:latest` | Terraform, Azure CLI, AWS CLI, gcloud, Hetzner `hcloud`, ArgoCD, Flux | Docker-outside-of-Docker, kubectl, Helm, k3d |
 | [`node-dev`](docs/node-dev.md) | `docker pull ghcr.io/dever-labs/devcontainers/node-dev:latest` | Node.js 26 | Docker-outside-of-Docker, kubectl, Helm, k3d |
 
-All images include: **git**, **GitHub CLI**, **GitHub Copilot CLI**, and **Claude Code** (VS Code extensions + CLIs, installed with pinned versions), plus the [`agent-personas`](features/src/agent-personas/README.md) feature — shared read-only review agents (**architect**, **devops**, **docs**, **security**, **qa**, **po**, **pm**) available in Copilot Chat and the Copilot CLI, so every dever-labs devcontainer reviews changes with the same set of lenses. Select one from the agent picker in VS Code, or run `copilot --agent <name> -p "..."` from the terminal. Every image also includes [`devx`](https://github.com/dever-labs/devx) — a declarative local dev task orchestrator (`devx up`/`status`/`logs`/`doctor`, ...).
+All images include: **git**, **GitHub CLI**, **GitHub Copilot CLI**, **Claude Code**, and **Codex CLI** (AI CLI versions are pinned), plus the [`agent-personas`](features/src/agent-personas/README.md) feature — shared read-only review agents (**architect**, **devops**, **docs**, **security**, **qa**, **po**, **pm**) available in Copilot Chat and the Copilot CLI, so every dever-labs devcontainer reviews changes with the same set of lenses. Select one from the agent picker in VS Code, or run `copilot --agent <name> -p "..."` from the terminal. Every image also includes [`devx`](https://github.com/dever-labs/devx) — a declarative local dev task orchestrator (`devx up`/`status`/`logs`/`doctor`, ...).
 
 ## Available features
 
@@ -25,7 +25,8 @@ Features are opt-in add-ons that layer on top of any base image. Add them to you
 
 | Feature | Reference | What it adds |
 |---------|-----------|--------------|
-| [`local-ai`](features/src/local-ai/README.md) | `ghcr.io/dever-labs/devcontainers/features/local-ai:1` | Aider, Codex CLI, Copilot CLI, Claude Code, Continue.dev — connected to host Ollama |
+| [`local-ai`](features/src/local-ai/README.md) | `ghcr.io/dever-labs/devcontainers/features/local-ai:1` | Optional local model setup for Aider, Codex and Continue.dev |
+| [`gh-volume`](features/src/gh-volume/README.md), [`copilot-volume`](features/src/copilot-volume/README.md), [`claude-volume`](features/src/claude-volume/README.md) | `ghcr.io/dever-labs/devcontainers/features/<name>:1` | One shared login volume per CLI (gh, Copilot CLI, Claude Code). Already in every image; add the ones you need only to repos that use a different base image. |
 | [`agent-personas`](features/src/agent-personas/README.md) | `ghcr.io/dever-labs/devcontainers/features/agent-personas:1` | Shared read-only review agents. Already in every image; add it only to repos that use a different base image. |
 | [`devx`](https://github.com/dever-labs/devx/blob/main/docs/install.md) | `ghcr.io/dever-labs/devx/cli:1` | Installs the `devx` developer orchestration CLI (`devx ai`, `devx dev`, `devx doctor`, ...). Published from [dever-labs/devx](https://github.com/dever-labs/devx), not this repo. Already in every image. Option `version` selects the release tag. |
 | [`openbao-secrets`](features/src/openbao-secrets/README.md) | `ghcr.io/dever-labs/devcontainers/features/openbao-secrets:1` | Optional, generic: OpenBao CLI + `secrets-gh-login` to fetch a GitHub token from a server you configure via env vars. Not in any image; no built-in server. |
@@ -40,20 +41,6 @@ Add a `.devcontainer/devcontainer.json` that references the pre-built image. The
   // Replace with the image that matches your stack.
   // Available: dotnet-dev, frontend-dev, node-dev, python-dev, go-dev, rust-dev, flutter-dev, infra-dev
   "image": "ghcr.io/dever-labs/devcontainers/<name>:latest",
-
-  "features": {
-    // Local AI tooling — Aider, Codex CLI, Copilot CLI, Claude Code, Continue.dev.
-    // Handles credential volumes, VS Code extensions, and Ollama config automatically.
-    // Requires Ollama on the host: https://ollama.com
-    "ghcr.io/dever-labs/devcontainers/features/local-ai:1": {}
-  },
-
-  // Runs on the HOST before the container starts. NOTE: this executes a script fetched from
-  // `main` on your machine. Beyond personal use, pin the URL to a release tag or commit SHA
-  // (replace `main`) and review the script first.
-  // Installs Ollama if missing, starts it, and pulls default models in the background.
-  // Safe to run on every container start — all steps are idempotent.
-  "initializeCommand": "curl -fsSL https://raw.githubusercontent.com/dever-labs/devcontainers/main/scripts/ollama-setup | bash",
 
   // Images with k3d (all except flutter-dev) include
   // k3d-cluster-init. Add this to auto-start a local cluster on each container start.
@@ -71,7 +58,17 @@ Add a `.devcontainer/devcontainer.json` that references the pre-built image. The
 
 No build step in the service repo. When the shared image updates, every repo picks it up on the next container rebuild.
 
-## Host setup (Ollama)
+Every image includes the Codex, Claude Code and GitHub Copilot VS Code extensions and terminal commands. Run `codex --version`, `claude --version` and `copilot --version` to check the installation. Sign in with `codex login`, `claude` and `copilot /login`. All three work without `local-ai` or a host model server. Codex stores its settings and login in the container by default, so sign in again after a rebuild.
+
+## Optional local AI setup
+
+For local models, add the [`local-ai` feature](features/src/local-ai/README.md) to your devcontainer configuration.
+
+```jsonc
+"features": {
+  "ghcr.io/dever-labs/devcontainers/features/local-ai:1": {}
+}
+```
 
 The `local-ai` feature connects to Ollama running on your host machine. Run the setup script once to install Ollama, pull the default models, and verify everything works:
 
@@ -81,7 +78,7 @@ bash scripts/ollama-setup
 
 This installs Ollama if missing, starts it, pulls `deepseek-r1:70b`, and confirms the API is reachable from devcontainers.
 
-Other host scripts (run from a clone, or via `dever <script>`, which downloads the script from `main` and runs it, so the same trust note applies):
+Other host scripts (run from a clone, or via `dever <script>`, which downloads the script from `main` and runs it, so review the script before running it):
 
 | Script | Purpose |
 |--------|---------|
@@ -118,7 +115,16 @@ Docker volumes are OS-agnostic — this works on macOS, Linux, and Windows witho
 
 Images no longer forward `GITHUB_TOKEN` from your host: an expired host token used to override the working credentials. See [docs/github-auth.md](docs/github-auth.md). Automated environments (Copilot coding agent) still provide `GITHUB_TOKEN` themselves, and `gh` honours it.
 
-Copilot CLI credentials persist the same way through a second shared volume, `dever-labs-copilot` (mounted at `~/.copilot`): run `copilot /login` once.
+The AI CLIs persist the same way, each through its own shared volume — log in once in any container:
+
+| Volume | Mount | Log in with |
+|--------|-------|-------------|
+| `dever-labs-copilot` | `~/.copilot` | `copilot /login` |
+| `dever-labs-claude` | `~/.claude` | `claude` (follow the prompts) |
+
+Each volume comes from its own feature ([`gh-volume`](features/src/gh-volume/README.md), [`copilot-volume`](features/src/copilot-volume/README.md), [`claude-volume`](features/src/claude-volume/README.md)), and only that tool's directory is persisted; the rest of the home directory still comes fresh from the image. Each feature creates its mount point owned by `vscode`, so a newly created volume is writable without a `chown` workaround. A volume an older image created root-owned is fixed on its own while still empty; one that already has contents needs `sudo chown -R vscode:vscode <dir>` once. `claude-volume` also sets `CLAUDE_CONFIG_DIR=/home/vscode/.claude`, as [Anthropic recommends](https://code.claude.com/docs/en/devcontainer#persist-authentication-and-settings-across-rebuilds), so Claude Code keeps all of its state, including `.claude.json`, in the volume.
+
+> **Only open trusted repositories with these images.** The login volumes are shared by every container, so any repo opened with a dever-labs image (its setup scripts, dependencies, or an agent) can read your gh, Copilot and Claude logins.
 
 → [Full authentication guide](docs/github-auth.md)
 
@@ -136,7 +142,7 @@ ghcr.io/dever-labs/devcontainers/dotnet-dev:latest   [public]
 
 On push to `main`, only images affected by the change are rebuilt (changes to `images/Dockerfile`, `images/scripts/`, or `features/` rebuild all). All images are also rebuilt weekly to pick up base-image security updates. A `workflow_dispatch` input lets you rebuild a single named image.
 
-Pull requests build each affected image (amd64, no push) and run `.github/scripts/smoke-test.sh` to check the expected tools are on `PATH`.
+Pull requests build each affected image (amd64, no push) against the in-repo features and run `.github/scripts/smoke-test.sh` to check the expected tools are on `PATH` and the credential mount points are owned by `vscode`.
 
 ### Image tags
 
@@ -154,7 +160,7 @@ Package visibility on GHCR persists across pushes — set each image to public o
 
 For each image, go to **github.com/orgs/dever-labs/packages**, open the package, and under **Package settings → Change visibility → Public**.
 
-Do this once per image (7 images) after its first CI build.
+Do this once per image after its first CI build, and once per feature package (`ghcr.io/dever-labs/devcontainers/features/<name>`) after it is first published — including `gh-volume`, `copilot-volume` and `claude-volume`. Until then, repos outside the org can't pull them.
 
 ## Adding a new image
 

@@ -1,7 +1,7 @@
 {
   // Dev environment for working on this repo (images, features, CI scripts).
   // Based on the published node-dev image, which already ships Node, Copilot CLI,
-  // Claude Code, k3d, and the agent-personas feature.
+  // Claude Code, Codex CLI, k3d, and the agent-personas feature.
   "name": "devcontainers",
   "image": "ghcr.io/dever-labs/devcontainers/node-dev:latest",
 
@@ -13,15 +13,9 @@
   // Devcontainer CLI for `devcontainer build --workspace-folder images/<name>`, plus shellcheck for scripts
   "postCreateCommand": "sudo npm install -g @devcontainers/cli && sudo apt-get update && sudo apt-get install -y --no-install-recommends shellcheck && sudo rm -rf /var/lib/apt/lists/*",
 
-  "remoteEnv": {
-    "GITHUB_TOKEN": "${localEnv:GITHUB_TOKEN}"
-  },
-
-  "mounts": [
-    // Shared credentials across all dever-labs devcontainers
-    "source=dever-labs-gh-config,target=/home/vscode/.config/gh,type=volume",
-    "source=dever-labs-copilot,target=/home/vscode/.copilot,type=volume"
-  ],
+  // The gh, Copilot and Claude login volumes come from the node-dev image (its gh-volume,
+  // copilot-volume and claude-volume features); don't repeat them. The host GITHUB_TOKEN isn't
+  // forwarded: an expired host token overrides the gh login in the volume.
 
   "customizations": {
     "vscode": {
@@ -29,6 +23,7 @@
         "github.copilot",
         "github.copilot-chat",
         "anthropics.claude-code",
+        "openai.chatgpt",
         "ms-azuretools.vscode-docker",
         "timonwong.shellcheck",
         "redhat.vscode-yaml",

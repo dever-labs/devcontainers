@@ -21,6 +21,7 @@ Pre-built devcontainer for Go projects — microservices, CLIs, Kubernetes opera
 | `github.copilot` | AI completions |
 | `github.copilot-chat` | AI chat and inline edits |
 | `anthropics.claude-code` | Claude Code agent |
+| `openai.chatgpt` | OpenAI Codex |
 | `golang.go` | Full Go toolchain: IntelliSense, debugging, test runner, gopls |
 
 ## Use cases
@@ -88,7 +89,7 @@ go tool cover -html=coverage.out
 
 - GitHub auth comes from the shared `dever-labs-gh-config` volume: run `gh auth login` once ([docs/github-auth.md](github-auth.md)).
 - `golang.go` extension gives agents precise symbol resolution and type info via gopls.
-- Claude Code and Copilot extensions are pre-installed.
+- Codex, Claude Code and Copilot extensions are pre-installed.
 - Agents can run `go test ./...`, build binaries, and deploy to the local k3d cluster without leaving the container.
 
 ## Updating Go

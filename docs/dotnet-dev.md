@@ -21,6 +21,7 @@ Pre-built devcontainer for .NET services — APIs, workers, gRPC services, and b
 | `github.copilot` | AI completions |
 | `github.copilot-chat` | AI chat and inline edits |
 | `anthropics.claude-code` | Claude Code agent |
+| `openai.chatgpt` | OpenAI Codex |
 | `ms-dotnettools.csdevkit` | C# Dev Kit (solution explorer, test runner) |
 | `ms-dotnettools.csharp` | C# language server, IntelliSense, debugging |
 | `ms-dotnettools.vscode-dotnet-runtime` | .NET runtime acquisition for extensions |
@@ -64,7 +65,7 @@ dotnet test --logger "console;verbosity=detailed"
 No extra configuration needed. The image is wired for agent use out of the box:
 - GitHub auth comes from the shared `dever-labs-gh-config` volume: run `gh auth login` once ([docs/github-auth.md](github-auth.md)).
 - A k3d cluster is ready for agents that need to validate Kubernetes deployments.
-- Claude Code and Copilot extensions are pre-installed for VS Code / Codespaces agent runs.
+- Codex, Claude Code and Copilot extensions are pre-installed for VS Code / Codespaces agent runs.
 
 ## Updating the .NET version
 

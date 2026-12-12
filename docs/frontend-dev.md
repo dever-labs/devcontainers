@@ -22,6 +22,7 @@ Pre-built devcontainer for frontend applications — React, Vue, Angular, Next.j
 | `github.copilot` | AI completions |
 | `github.copilot-chat` | AI chat and inline edits |
 | `anthropics.claude-code` | Claude Code agent |
+| `openai.chatgpt` | OpenAI Codex |
 | `esbenp.prettier-vscode` | Code formatting |
 | `dbaeumer.vscode-eslint` | Linting |
 | `bradlc.vscode-tailwindcss` | Tailwind CSS IntelliSense |
@@ -87,7 +88,7 @@ helm upgrade --install my-frontend ./charts/my-frontend \
 ### AI agent use (Copilot coding agent / Claude Code)
 
 - GitHub auth comes from the shared `dever-labs-gh-config` volume: run `gh auth login` once ([docs/github-auth.md](github-auth.md)).
-- Claude Code and Copilot extensions are pre-installed.
+- Codex, Claude Code and Copilot extensions are pre-installed.
 - Agents can run `npm test`, `npm run build`, and validate output without leaving the container.
 
 ## Updating Node.js

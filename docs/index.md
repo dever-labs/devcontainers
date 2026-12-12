@@ -1,7 +1,7 @@
 # dever-labs devcontainers
 
 Shared, pre-built devcontainer images for the dever-labs organisation — ready
-for human developers and AI coding agents (GitHub Copilot, Claude Code). Every
+for human developers and AI coding agents (GitHub Copilot, Codex, Claude Code). Every
 service repo references an image from here: no per-repo builds, no drift
 between environments.
 
@@ -18,7 +18,7 @@ between environments.
 | [`node-dev`](node-dev.md)         | Node.js 26                                                    |
 
 Each is published as `ghcr.io/dever-labs/devcontainers/<image>:latest`. All
-images include git, the GitHub CLI, the GitHub Copilot CLI, Claude Code, the
+images include git, the GitHub CLI, the GitHub Copilot CLI, Codex CLI, Claude Code, the
 `agent-personas` review agents and [devx](https://github.com/dever-labs/devx);
 all but `flutter-dev` add Docker-outside-of-Docker, kubectl, Helm and k3d.
 

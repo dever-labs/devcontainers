@@ -1,6 +1,6 @@
 # local-ai
 
-Adds local AI coding tools to any devcontainer. Installs **Aider**, **Codex CLI**, **GitHub Copilot CLI**, **Claude Code**, and **Continue.dev**, and automatically connects them to a shared [Ollama](https://ollama.com) instance running on the host machine.
+Every dever-labs image already includes **Codex CLI**, **GitHub Copilot CLI** and **Claude Code**. Enable this optional feature for **Aider**, **Continue.dev** and local model configuration for Aider, Continue and Codex.
 
 Shared Docker volumes are included so sessions and credentials persist across container rebuilds — authenticate once, stay logged in.
 
@@ -16,16 +16,7 @@ Shared Docker volumes are included so sessions and credentials persist across co
 
 ## Persistent sessions (shared volumes)
 
-Add these named volumes to your project's `.devcontainer/devcontainer.json`. They survive container rebuilds and are shared across all devcontainers on the machine — authenticate once per tool and stay logged in everywhere.
-
-```jsonc
-"mounts": [
-  "source=dever-labs-gh-config,target=/home/vscode/.config/gh,type=volume",
-  "source=dever-labs-copilot,target=/home/vscode/.copilot,type=volume",
-  "source=dever-labs-claude,target=/home/vscode/.claude,type=volume",
-  "source=dever-labs-codex,target=/home/vscode/.codex,type=volume"
-]
-```
+The feature mounts these volumes automatically. Only use them with trusted repositories because containers sharing the volumes can read the stored credentials.
 
 | Volume | Mount path | Used by |
 |--------|-----------|---------|
@@ -39,7 +30,7 @@ Add these named volumes to your project's `.devcontainer/devcontainer.json`. The
 gh auth login
 copilot /login
 claude         # follow prompts
-codex auth     # follow prompts
+codex login     # follow prompts
 ```
 
 ## How it works
@@ -58,7 +49,7 @@ DevContainer
     └── Continue    ← ~/.continue/config.json
 ```
 
-**At image build time** (`install.sh`): Aider is installed into an isolated Python venv at `/opt/aider`. Codex CLI is installed globally via npm.
+**At image build time** (`install.sh`): Aider is installed into an isolated Python venv at `/opt/aider`. The installer keeps existing CLI versions and uses npm to install any missing CLIs on other Node.js images.
 
 **At container start** (`ai-connect`): Detects the host inference backend — MLX-LM first (port 8080, Apple Silicon), then Ollama (port 11434). Pulls missing models in the background (Ollama only), writes configs for all tools. Automatically selects the right provider (`openai` vs `ollama`) for each tool based on what's running.
 
