@@ -22,6 +22,7 @@ Pre-built devcontainer for Python projects — APIs (FastAPI, Flask, Django), da
 | `github.copilot` | AI completions |
 | `github.copilot-chat` | AI chat and inline edits |
 | `anthropics.claude-code` | Claude Code agent |
+| `openai.chatgpt` | OpenAI Codex |
 | `ms-python.python` | Language server, debugging, test runner |
 | `ms-python.pylance` | Fast type checking and IntelliSense |
 | `ms-python.black-formatter` | Black code formatter |
@@ -98,7 +99,7 @@ helm upgrade --install my-api ./charts/my-api \
 
 - GitHub auth comes from the shared `dever-labs-gh-config` volume: run `gh auth login` once ([docs/github-auth.md](github-auth.md)).
 - Pylance gives agents precise type information for accurate refactoring.
-- Claude Code and Copilot extensions are pre-installed.
+- Codex, Claude Code and Copilot extensions are pre-installed.
 - Agents can run `pytest`, validate API responses with `httpx`, and iterate without leaving the container.
 
 ## Updating Python

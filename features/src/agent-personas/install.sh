@@ -134,4 +134,6 @@ HOME="$TARGET_HOME" agent-personas-sync
 chown -R "${TARGET_USER}:${TARGET_USER}" \
   "${TARGET_HOME}/.copilot" "${TARGET_HOME}/.claude" "${TARGET_HOME}/.codex" "${TARGET_HOME}/.agents"
 
-echo "==> Installed $(ls "$CANONICAL_DIR" | wc -l | tr -d ' ') review agent personas and $(ls "${RENDERED_DIR}/skills" | wc -l | tr -d ' ') shared skill(s) for Copilot, Claude Code and Codex"
+agents=("$CANONICAL_DIR"/*.agent.md)
+skills=("${RENDERED_DIR}/skills"/*)
+echo "==> Installed ${#agents[@]} review agent personas and ${#skills[@]} shared skill(s) for Copilot, Claude Code and Codex"

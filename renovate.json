@@ -32,8 +32,8 @@
       "groupName": null
     },
     {
-      "description": "Copilot CLI, Claude Code and Codex release often; batch them into one weekly PR",
-      "matchDepNames": ["@github/copilot", "@anthropic-ai/claude-code", "@openai/codex"],
+      "description": "Copilot CLI, Codex CLI and Claude Code release often; batch them into one weekly PR",
+      "matchDepNames": ["@github/copilot", "@openai/codex", "@anthropic-ai/claude-code"],
       "groupName": "AI CLIs"
     }
   ]

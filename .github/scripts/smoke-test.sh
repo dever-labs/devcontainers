@@ -15,7 +15,7 @@ case "$IMAGE" in
   python-dev)   tools=("${common[@]}" "${cluster[@]}" python3 pip3) ;;
   frontend-dev) tools=("${common[@]}" "${cluster[@]}") ;;
   node-dev)     tools=("${common[@]}" "${cluster[@]}") ;;
-  infra-dev)    tools=("${common[@]}" "${cluster[@]}" terraform az aws gcloud argocd flux hcloud) ;;
+  infra-dev)    tools=("${common[@]}" "${cluster[@]}" terraform az aws gcloud argocd flux hcloud kustomize k9s kubectl-oidc_login yamllint) ;;
   flutter-dev)  tools=("${common[@]}" flutter dart) ;;
   *) echo "Unknown image: $IMAGE" >&2; exit 2 ;;
 esac
@@ -26,6 +26,14 @@ for t in "${tools[@]}"; do
     echo "ok   $t -> $(command -v "$t")"
   else
     echo "FAIL $t not found on PATH" >&2
+    fail=1
+  fi
+done
+
+# The npm launchers can be on PATH even when their native packages are missing.
+for cli in codex claude copilot; do
+  if command -v "$cli" >/dev/null 2>&1 && ! "$cli" --version; then
+    echo "FAIL $cli could not start" >&2
     fail=1
   fi
 done
@@ -45,6 +53,24 @@ done
 guard() { printf '{"tool_input":{"command":"%s"}}' "$1" | agent-personas-guard 2>/dev/null; }
 if ! guard 'git diff main' || guard 'rm -rf /tmp/x'; then
   echo "FAIL agent-personas-guard not enforcing read-only" >&2
+  fail=1
+fi
+
+# Login volumes (gh-volume, copilot-volume, claude-volume features): each mount point must be
+# owned by vscode, so a freshly created volume is writable by the CLI that stores its login there.
+for d in /home/vscode/.config/gh /home/vscode/.copilot /home/vscode/.claude; do
+  owner=$(stat -c %U "$d" 2>/dev/null)
+  if [ "$owner" = vscode ]; then
+    echo "ok   $d owned by vscode"
+  else
+    echo "FAIL $d owned by '${owner:-missing}', expected vscode" >&2
+    fail=1
+  fi
+done
+if [ "${CLAUDE_CONFIG_DIR:-}" = /home/vscode/.claude ]; then
+  echo "ok   CLAUDE_CONFIG_DIR=$CLAUDE_CONFIG_DIR"
+else
+  echo "FAIL CLAUDE_CONFIG_DIR is '${CLAUDE_CONFIG_DIR:-}', expected /home/vscode/.claude" >&2
   fail=1
 fi
 

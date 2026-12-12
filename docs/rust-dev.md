@@ -14,7 +14,7 @@ Pre-built devcontainer for Rust projects — services, CLIs, and gateways (e.g. 
 | git | latest | Source control |
 | GitHub CLI (`gh`) | 2.92 (patch auto-updates) | PRs, issues, releases, Actions |
 
-Plus the shared base: Node.js, GitHub Copilot CLI, Claude Code, Codex CLI, the `agent-personas` review agents, and `devx`.
+Plus the shared base: Node.js, GitHub Copilot CLI, Codex CLI, Claude Code, the `agent-personas` review agents, and `devx`.
 
 ## VS Code extensions
 
@@ -23,6 +23,7 @@ Plus the shared base: Node.js, GitHub Copilot CLI, Claude Code, Codex CLI, the `
 | `github.copilot` | AI completions |
 | `github.copilot-chat` | AI chat and inline edits |
 | `anthropics.claude-code` | Claude Code agent |
+| `openai.chatgpt` | OpenAI Codex |
 | `rust-lang.rust-analyzer` | Full Rust IntelliSense, inline diagnostics, debugging, test runner |
 | `tamasfe.even-better-toml` | `Cargo.toml` / config TOML support |
 
@@ -86,7 +87,7 @@ cargo test --workspace --locked
 
 - GitHub auth comes from the shared `dever-labs-gh-config` volume: run `gh auth login` once ([docs/github-auth.md](github-auth.md)).
 - `rust-lang.rust-analyzer` gives agents precise symbol resolution and type info.
-- Claude Code and Copilot extensions are pre-installed.
+- Codex, Claude Code and Copilot extensions are pre-installed.
 - Agents can run `cargo test`, build binaries, and deploy to the local k3d cluster without leaving the container.
 
 ## Updating Rust

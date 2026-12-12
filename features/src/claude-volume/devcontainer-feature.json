@@ -1,0 +1,22 @@
+{
+  "id": "claude-volume",
+  "version": "1.0.0",
+  "name": "Claude Code login volume",
+  "description": "Mounts the shared dever-labs-claude volume at ~/.claude so Claude Code stays logged in across every dever-labs devcontainer and rebuild (log in once with `claude`). Meant for images whose remoteUser is vscode.",
+
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
+
+  "mounts": [
+    {
+      "source": "dever-labs-claude",
+      "target": "/home/vscode/.claude",
+      "type": "volume"
+    }
+  ],
+
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}
