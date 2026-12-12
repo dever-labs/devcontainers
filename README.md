@@ -142,7 +142,7 @@ ghcr.io/dever-labs/devcontainers/dotnet-dev:latest   [public]
 
 On push to `main`, only images affected by the change are rebuilt (changes to `images/Dockerfile`, `images/scripts/`, or `features/` rebuild all). All images are also rebuilt weekly to pick up base-image security updates. A `workflow_dispatch` input lets you rebuild a single named image.
 
-Pull requests build each affected image (amd64, no push) against the in-repo features and run `.github/scripts/smoke-test.sh` to check the expected tools are on `PATH` and the credential mount points are owned by `vscode`.
+Pull requests build each affected image (native AMD64 and ARM64, no push) against the in-repo features and run `.github/scripts/smoke-test.sh` to check that the AI CLIs start, the expected tools are on `PATH` and the credential mount points are owned by `vscode`.
 
 ### Image tags
 
