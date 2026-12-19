@@ -29,7 +29,7 @@ Features are opt-in add-ons that layer on top of any base image. Add them to you
 | [`gh-volume`](features/src/gh-volume/README.md), [`copilot-volume`](features/src/copilot-volume/README.md), [`claude-volume`](features/src/claude-volume/README.md) | `ghcr.io/dever-labs/devcontainers/features/<name>:1` | One shared login volume per CLI (gh, Copilot CLI, Claude Code). Already in every image; add the ones you need only to repos that use a different base image. |
 | [`agent-personas`](features/src/agent-personas/README.md) | `ghcr.io/dever-labs/devcontainers/features/agent-personas:1` | Shared read-only review agents. Already in every image; add it only to repos that use a different base image. |
 | [`devx`](https://github.com/dever-labs/devx/blob/main/docs/install.md) | `ghcr.io/dever-labs/devx/cli:1` | Installs the `devx` developer orchestration CLI (`devx ai`, `devx dev`, `devx doctor`, ...). Published from [dever-labs/devx](https://github.com/dever-labs/devx), not this repo. Already in every image. Option `version` selects the release tag. |
-| [`openbao-secrets`](features/src/openbao-secrets/README.md) | `ghcr.io/dever-labs/devcontainers/features/openbao-secrets:1` | Optional, generic: OpenBao CLI + `secrets-gh-login` to fetch a GitHub token from a server you configure via env vars. Not in any image; no built-in server. |
+| [`openbao-secrets`](features/src/openbao-secrets/README.md) | `ghcr.io/dever-labs/devcontainers/features/openbao-secrets:2` | Optional, generic: OpenBao CLI + `secrets-gh-login` to fetch a GitHub token from a server you configure via env vars, signing in with OpenBao's OIDC login in the browser. Not in any image; no built-in server. |
 
 ## Using an image in a service repo
 
