@@ -17,7 +17,7 @@ All service repos reference an image from here. No per-repo builds, no drift bet
 | [`infra-dev`](docs/infra-dev.md) | `docker pull ghcr.io/dever-labs/devcontainers/infra-dev:latest` | Terraform, Azure CLI, AWS CLI, gcloud, Hetzner `hcloud`, ArgoCD, Flux | Docker-outside-of-Docker, kubectl, Helm, k3d |
 | [`node-dev`](docs/node-dev.md) | `docker pull ghcr.io/dever-labs/devcontainers/node-dev:latest` | Node.js 26 | Docker-outside-of-Docker, kubectl, Helm, k3d |
 
-All images include: **git**, **GitHub CLI**, **GitHub Copilot CLI**, **Claude Code**, and **Codex CLI** (AI CLI versions are pinned), plus the [`agent-personas`](features/src/agent-personas/README.md) feature — shared read-only review agents (**architect**, **devops**, **docs**, **security**, **qa**, **po**, **pm**) available in Copilot Chat and the Copilot CLI, so every dever-labs devcontainer reviews changes with the same set of lenses. Select one from the agent picker in VS Code, or run `copilot --agent <name> -p "..."` from the terminal. Every image also includes [`devx`](https://github.com/dever-labs/devx) — a declarative local dev task orchestrator (`devx up`/`status`/`logs`/`doctor`, ...).
+All images include: **git**, **GitHub CLI**, **GitHub Copilot CLI**, **Claude Code**, and **Codex CLI** (AI CLI versions are pinned), plus the [`agent-personas`](features/src/agent-personas/README.md) feature — shared read-only review agents (**architect**, **devops**, **docs**, **security**, **qa**, **po**, **pm**) available in GitHub Copilot (Chat + CLI), Claude Code, and Codex, so every dever-labs devcontainer reviews changes with the same set of lenses whichever agent you use. Select one from the agent picker in VS Code, or run `copilot --agent <name>` / `claude --agent <name>` from the terminal, or ask Codex to use the agent by name. Repositories add their own instructions, skills and persona overlays on top — run `agent-personas init` and see [docs/agent-setup.md](docs/agent-setup.md). Every image also includes [`devx`](https://github.com/dever-labs/devx) — a declarative local dev task orchestrator (`devx up`/`status`/`logs`/`doctor`, ...).
 
 ## Available features
 
@@ -29,7 +29,7 @@ Features are opt-in add-ons that layer on top of any base image. Add them to you
 | [`gh-volume`](features/src/gh-volume/README.md), [`copilot-volume`](features/src/copilot-volume/README.md), [`claude-volume`](features/src/claude-volume/README.md) | `ghcr.io/dever-labs/devcontainers/features/<name>:1` | One shared login volume per CLI (gh, Copilot CLI, Claude Code). Already in every image; add the ones you need only to repos that use a different base image. |
 | [`agent-personas`](features/src/agent-personas/README.md) | `ghcr.io/dever-labs/devcontainers/features/agent-personas:1` | Shared read-only review agents. Already in every image; add it only to repos that use a different base image. |
 | [`devx`](https://github.com/dever-labs/devx/blob/main/docs/install.md) | `ghcr.io/dever-labs/devx/cli:1` | Installs the `devx` developer orchestration CLI (`devx ai`, `devx dev`, `devx doctor`, ...). Published from [dever-labs/devx](https://github.com/dever-labs/devx), not this repo. Already in every image. Option `version` selects the release tag. |
-| [`openbao-secrets`](features/src/openbao-secrets/README.md) | `ghcr.io/dever-labs/devcontainers/features/openbao-secrets:1` | Optional, generic: OpenBao CLI + `secrets-gh-login` to fetch a GitHub token from a server you configure via env vars. Not in any image; no built-in server. |
+| [`openbao-secrets`](features/src/openbao-secrets/README.md) | `ghcr.io/dever-labs/devcontainers/features/openbao-secrets:2` | Optional, generic: OpenBao CLI + `secrets-gh-login` to fetch a GitHub token from a server you configure via env vars, signing in with OpenBao's OIDC login in the browser. Not in any image; no built-in server. |
 
 ## Using an image in a service repo
 
@@ -96,7 +96,7 @@ The images are compatible with [GitHub Copilot coding agent](https://docs.github
 
 ### Claude Code
 
-Claude Code is pre-installed as a VS Code extension (`anthropics.claude-code`) and as the `claude` CLI; the GitHub Copilot CLI (`copilot`) is installed too. For headless agent use:
+Claude Code is pre-installed as a VS Code extension (`anthropics.claude-code`) and as the `claude` CLI; the GitHub Copilot CLI (`copilot`) and the Codex CLI (`codex`) are installed too. For headless agent use:
 
 ```bash
 docker run --rm -it ghcr.io/dever-labs/devcontainers/dotnet-dev:latest bash
@@ -143,7 +143,7 @@ ghcr.io/dever-labs/devcontainers/dotnet-dev:latest   [public]
 
 On push to `main`, only images affected by the change are rebuilt (changes to `images/Dockerfile`, `images/scripts/`, or `features/` rebuild all). All images are also rebuilt weekly to pick up base-image security updates. A `workflow_dispatch` input lets you rebuild a single named image.
 
-Pull requests build each affected image (amd64, no push) against the in-repo features and run `.github/scripts/smoke-test.sh` to check the expected tools are on `PATH` and the credential mount points are owned by `vscode`.
+Pull requests build each affected image (native AMD64 and ARM64, no push) against the in-repo features and run `.github/scripts/smoke-test.sh` to check that the AI CLIs start, the expected tools are on `PATH` and the credential mount points are owned by `vscode`. Changes to the `openbao-secrets` feature also run `tests/openbao-secrets/run.sh`, an end-to-end sign-in against a throwaway Keycloak and OpenBao.
 
 ### Image tags
 

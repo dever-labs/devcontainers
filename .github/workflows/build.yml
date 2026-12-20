@@ -96,7 +96,7 @@ jobs:
     name: Build ${{ matrix.image }} (${{ matrix.platform }})
     needs: [changes, features]
     if: ${{ needs.changes.outputs.images != '[]' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.platform == 'linux/arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false  # one image failing should not cancel the others
       matrix:
@@ -108,9 +108,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -185,20 +182,13 @@ jobs:
       - name: Create latest manifest
         run: |
           IMAGE="${{ env.REGISTRY }}/${{ env.ORG }}/devcontainers/${{ matrix.image }}"
-          if docker buildx imagetools inspect "${IMAGE}:latest-amd64" &>/dev/null \
-            && docker buildx imagetools inspect "${IMAGE}:latest-arm64" &>/dev/null; then
-            docker buildx imagetools create \
-              -t "${IMAGE}:latest" \
-              "${IMAGE}:latest-amd64" \
-              "${IMAGE}:latest-arm64"
-            SHA_TAG="${{ needs.changes.outputs.stamp }}"
-            docker buildx imagetools create \
-              -t "${IMAGE}:${SHA_TAG}" \
-              "${IMAGE}:${SHA_TAG}-amd64" \
-              "${IMAGE}:${SHA_TAG}-arm64"
-          else
-            echo "Skipping manifest for ${{ matrix.image }}: one or both arch builds are missing"
-          fi
+          # Both architectures must come from this revision, even if an earlier run left latest-* tags.
+          SHA_TAG="${{ needs.changes.outputs.stamp }}"
+          docker buildx imagetools create \
+            -t "${IMAGE}:latest" \
+            -t "${IMAGE}:${SHA_TAG}" \
+            "${IMAGE}:${SHA_TAG}-amd64" \
+            "${IMAGE}:${SHA_TAG}-arm64"
 
       - name: Create version manifests
         if: startsWith(github.ref, 'refs/tags/')
