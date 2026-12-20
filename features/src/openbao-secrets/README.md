@@ -43,6 +43,10 @@ Optional: `BAO_SECRET_FIELD` (default `token`), `BAO_OIDC_MOUNT` (default `oidc`
   - a policy that lets each user read and write only their own secret path. Use a policy templated on the login alias, e.g. `secret/data/users/{{identity.entity.aliases.<accessor>.name}}/github`, where `<accessor>` is the OIDC mount's accessor from `bao auth list` and the alias name is the role's `user_claim`. Don't template on `identity.entity.name`: OpenBao generates that name, so nobody knows their own path.
 - The OIDC client at the identity provider: the standard (authorization code) flow, with `http://localhost:8250/oidc/callback` as a valid redirect URI. That's the CLI's callback in the container, not a URL on the OpenBao server. Identity providers match the port exactly (Keycloak does), so a different `BAO_OIDC_PORT` needs its own redirect URI there. No device-code grant.
 
+## Testing
+
+`tests/openbao-secrets/run.sh` (from the repository root, needs only Docker) signs in end to end: it installs the feature in a throwaway container, starts a dev-mode OpenBao and a Keycloak with a test realm next to it, and drives Keycloak's real login page. CI runs it on every pull request that touches the feature. It doesn't cover the editor's port forwarding to a browser on your machine.
+
 ## Upgrading from 1.x
 
 1.x signed in with the device-code flow against the identity provider directly, and kept a refresh token in the shared `dever-labs-bao-session` volume. 2.x drops both:
