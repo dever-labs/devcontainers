@@ -9,7 +9,9 @@ apt-get install -y --no-install-recommends python3-pip python3-venv
 
 # aider-chat — isolated venv avoids conflicts with system packages
 # setuptools and wheel must be listed explicitly on Python 3.12+ where venvs ship without them
-python3 -m venv /opt/aider
+# /usr/bin/python3, not whatever python3 is first on PATH: Aider needs Python below 3.13, and
+# python-dev puts a newer one first. python3-venv above belongs to the system Python too.
+/usr/bin/python3 -m venv /opt/aider
 # renovate: datasource=pypi depName=aider-chat
 AIDER_VERSION=0.86.2
 /opt/aider/bin/pip install --upgrade pip setuptools wheel "aider-chat==${AIDER_VERSION}"

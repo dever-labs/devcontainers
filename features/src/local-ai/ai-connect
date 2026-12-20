@@ -174,14 +174,23 @@ EOF
   fi
 
   # -------------------------------------------------------------------------
-  # 6. Write Codex config (~/.codex/config.toml)
+  # 6. Write the Codex "local" profile (~/.codex/local.config.toml)
   # -------------------------------------------------------------------------
 
-  CODEX_CONF="${HOME}/.codex/config.toml"
+  # ~/.codex is a volume shared by every dever-labs container, so the local model is a
+  # profile (codex --profile local) and Codex's own default is left alone. Writing it to
+  # config.toml would point Codex at the host model in containers that have none.
+  CODEX_CONF="${HOME}/.codex/local.config.toml"
+  CODEX_BASE_CONF="${HOME}/.codex/config.toml"
+  # Earlier versions wrote the host model into config.toml as the default; take it back out.
+  if grep -q "written by ai-connect" "$CODEX_BASE_CONF" 2>/dev/null; then
+    rm -f "$CODEX_BASE_CONF"
+    echo "  Removed ${CODEX_BASE_CONF} (the local model is now the 'local' profile)"
+  fi
   if [[ ! -f "$CODEX_CONF" ]] || grep -q "written by ai-connect" "$CODEX_CONF" 2>/dev/null; then
     mkdir -p "${HOME}/.codex"
     cat > "$CODEX_CONF" <<EOF
-# Codex config — written by ai-connect
+# Codex "local" profile — written by ai-connect. Use it with: codex --profile local
 model = "${DEFAULT_MODEL}"
 model_provider = "host-ai"
 model_context_window = 32768
@@ -190,7 +199,7 @@ model_context_window = 32768
 name = "Host AI (${AI_BACKEND})"
 base_url = "${AI_URL}/v1"
 EOF
-    echo "  Wrote ${CODEX_CONF}"
+    echo "  Wrote ${CODEX_CONF} (use it with: codex --profile local)"
   fi
 
   # -------------------------------------------------------------------------

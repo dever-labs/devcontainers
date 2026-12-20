@@ -9,7 +9,7 @@ Shared Docker volumes are included so sessions and credentials persist across co
 | Tool | What it does |
 |------|-------------|
 | [Aider](https://aider.chat) | AI pair programming in the terminal — edits your codebase from a chat interface |
-| [Codex CLI](https://github.com/openai/codex) | OpenAI's terminal agent; configured to use the local Ollama endpoint |
+| [Codex CLI](https://github.com/openai/codex) | OpenAI's terminal agent; gets a `local` profile for the host model (`codex --profile local`) |
 | [GitHub Copilot CLI](https://githubnext.com/projects/copilot-cli) | GitHub Copilot in the terminal |
 | [Claude Code](https://claude.ai/code) | Anthropic's agentic coding assistant |
 | [Continue.dev](https://continue.dev) | VS Code extension for AI-assisted code completion and chat |
@@ -45,7 +45,7 @@ Host machine
 DevContainer
 └── local-ai feature
     ├── Aider       ← ~/.aider.conf.yml
-    ├── Codex CLI   ← ~/.codex/config.toml
+    ├── Codex CLI   ← ~/.codex/local.config.toml (profile)
     └── Continue    ← ~/.continue/config.json
 ```
 
@@ -133,9 +133,11 @@ aider src/MyFile.cs
 
 ### Codex CLI
 ```bash
-# Terminal agent using the local Ollama endpoint
-codex "add error handling to the login controller"
+# Terminal agent using the host model, through the "local" profile
+codex --profile local "add error handling to the login controller"
 ```
+
+Plain `codex` keeps its normal default (your `codex login`). `~/.codex` is a volume shared by every dever-labs container, so the host model is a profile and not Codex's default: containers without a host model server would otherwise be pointed at it too.
 
 ### Continue.dev
 Open the Continue panel in VS Code. The chat model is used for inline chat; the autocomplete model handles tab completion separately for lower latency.
@@ -147,7 +149,7 @@ Tool configs are written once on first container start and not overwritten on su
 | Tool | Config file |
 |------|-------------|
 | Aider | `~/.aider.conf.yml` |
-| Codex CLI | `~/.codex/config.toml` |
+| Codex CLI | `~/.codex/local.config.toml` |
 | Continue.dev | `~/.continue/config.json` |
 
 To use a different model, edit the relevant config file. Any model available in your Ollama instance can be used — run `ollama list` on the host to see what's installed.

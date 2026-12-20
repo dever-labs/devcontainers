@@ -14,7 +14,7 @@ The mount target is fixed to `/home/vscode` (feature mounts can't follow `remote
 
 `~/.codex` also holds Codex's `config.toml`, `AGENTS.md`, custom agents and history, so these are shared by every container too. Settings that should come from an image belong in Codex's system locations (`/etc/codex/config.toml`, `/etc/codex/skills`), which the volume doesn't cover.
 
-**Trusted repositories only.** The volume is shared by every container that mounts it, so any repo you open with it (its setup scripts, its dependencies, an agent running without permission prompts) can read the login. If you suspect a login leaked, revoke it with the provider and remove the volume ([Resetting credentials](../../../docs/github-auth.md#resetting-credentials)).
+**Trusted repositories only.** The volume is shared by every container that mounts it, so any repo you open with it (its setup scripts, its dependencies, an agent running without permission prompts) can read the login, and the Codex session history of every other repo you used it in. If you suspect a login leaked, revoke it with the provider and remove the volume ([Resetting credentials](../../../docs/github-auth.md#resetting-credentials)).
 
 ## GitHub Codespaces
 
