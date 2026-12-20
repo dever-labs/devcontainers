@@ -143,7 +143,7 @@ ghcr.io/dever-labs/devcontainers/dotnet-dev:latest   [public]
 
 On push to `main`, only images affected by the change are rebuilt (changes to `images/Dockerfile`, `images/scripts/`, or `features/` rebuild all). All images are also rebuilt weekly to pick up base-image security updates. A `workflow_dispatch` input lets you rebuild a single named image.
 
-Pull requests build each affected image (native AMD64 and ARM64, no push) against the in-repo features and run `.github/scripts/smoke-test.sh` to check that the AI CLIs start, the expected tools are on `PATH` and the credential mount points are owned by `vscode`. Changes to the `openbao-secrets` feature also run `tests/openbao-secrets/run.sh`, an end-to-end sign-in against a throwaway Keycloak and OpenBao.
+Pull requests build each affected image (native AMD64 and ARM64, no push) against the in-repo features and run `.github/scripts/smoke-test.sh` to check that the AI CLIs start, the expected tools are on `PATH` and the credential mount points are owned by `vscode`. Changes to the `openbao-secrets` feature also run `tests/openbao-secrets/run.sh`, an end-to-end sign-in against a throwaway Keycloak and OpenBao, and changes to `local-ai` run `tests/local-ai/run.sh`, which builds the feature on `python-dev` and checks what it installs and configures.
 
 ### Image tags
 

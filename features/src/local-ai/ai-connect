@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ollama-connect — run at container start (postStartCommand).
+# ai-connect — run at container start (postStartCommand).
 # Detects the host AI inference endpoint (MLX-LM or Ollama), ensures models
 # are present, and writes default configs for Aider, Codex, and Continue.dev.
 #
@@ -15,6 +15,15 @@ MLX_PORT=8080
 OLLAMA_PORT=11434
 DEFAULT_MODEL=$(cat /etc/local-ai/model 2>/dev/null || echo "deepseek-r1:70b")
 AUTOCOMPLETE_MODEL=$(cat /etc/local-ai/autocomplete-model 2>/dev/null || echo "qwen2.5-coder:14b")
+
+# Earlier versions wrote the host model into ~/.codex/config.toml as Codex's default. That
+# directory is a volume shared by every dever-labs container, so take it back out on every
+# start, with or without a backend: the local model is now the "local" profile (step 6).
+CODEX_BASE_CONF="${HOME}/.codex/config.toml"
+if grep -q "written by ai-connect" "$CODEX_BASE_CONF" 2>/dev/null; then
+  rm -f "$CODEX_BASE_CONF"
+  echo "  Removed ${CODEX_BASE_CONF} (the local model is now the 'local' profile: codex --profile local)"
+fi
 
 if [[ "$AUTOCOMPLETE_MODEL" == "none" ]]; then
   AUTOCOMPLETE_MODEL="$DEFAULT_MODEL"
@@ -181,12 +190,6 @@ EOF
   # profile (codex --profile local) and Codex's own default is left alone. Writing it to
   # config.toml would point Codex at the host model in containers that have none.
   CODEX_CONF="${HOME}/.codex/local.config.toml"
-  CODEX_BASE_CONF="${HOME}/.codex/config.toml"
-  # Earlier versions wrote the host model into config.toml as the default; take it back out.
-  if grep -q "written by ai-connect" "$CODEX_BASE_CONF" 2>/dev/null; then
-    rm -f "$CODEX_BASE_CONF"
-    echo "  Removed ${CODEX_BASE_CONF} (the local model is now the 'local' profile)"
-  fi
   if [[ ! -f "$CODEX_CONF" ]] || grep -q "written by ai-connect" "$CODEX_CONF" 2>/dev/null; then
     mkdir -p "${HOME}/.codex"
     cat > "$CODEX_CONF" <<EOF

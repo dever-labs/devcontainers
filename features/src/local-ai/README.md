@@ -144,7 +144,7 @@ Open the Continue panel in VS Code. The chat model is used for inline chat; the 
 
 ## Configuration
 
-Tool configs are written once on first container start and not overwritten on subsequent starts. To reset a config, delete the file and restart the container:
+`ai-connect` writes the tool configs at container start and rewrites its own on every start. A config you edited is left alone once you remove the `written by ai-connect` line at the top. To reset a config, delete the file and restart the container:
 
 | Tool | Config file |
 |------|-------------|
@@ -202,3 +202,16 @@ Run `ai-connect` manually to re-detect and rewrite tool configs:
 ai-connect
 ```
 Make sure the host server is reachable at `host.docker.internal:8080` (MLX) or `host.docker.internal:11434` (Ollama) before running this.
+
+## Upgrading to 1.3.0
+
+Earlier versions made the host model Codex's default by writing it into `~/.codex/config.toml`. That directory is now a volume shared by every dever-labs container, so 1.3.0 writes a `local` profile instead and removes the `config.toml` it generated:
+
+- Use `codex --profile local` for the host model. Plain `codex` uses your `codex login` again.
+- Rebuild every container that has `local-ai`. A container still on an older version puts the old `config.toml` back each time it starts.
+
+Aider is pinned (currently 0.86.2) and needs Python 3.10-3.12 in `/usr/bin`, which Ubuntu 24.04 has. On a base image without one the build fails with a message saying so.
+
+## Testing
+
+`tests/local-ai/run.sh` (from the repository root; needs Docker and the `devcontainer` CLI) builds the feature on top of the published `python-dev` image and checks the Aider install and what `ai-connect` writes, with and without a (fake) host model server. CI runs it on every pull request that touches the feature.
