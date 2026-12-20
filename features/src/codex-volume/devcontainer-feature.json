@@ -1,0 +1,18 @@
+{
+  "id": "codex-volume",
+  "version": "1.0.0",
+  "name": "Codex login volume",
+  "description": "Mounts the shared dever-labs-codex volume at ~/.codex so Codex stays logged in across every dever-labs devcontainer and rebuild (log in once with `codex login`). Meant for images whose remoteUser is vscode.",
+
+  "mounts": [
+    {
+      "source": "dever-labs-codex",
+      "target": "/home/vscode/.codex",
+      "type": "volume"
+    }
+  ],
+
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}

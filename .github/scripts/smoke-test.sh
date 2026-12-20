@@ -43,9 +43,9 @@ if [ ! -f /etc/agent-personas/agents/security.agent.md ]; then
   fail=1
 fi
 
-# Login volumes (gh-volume, copilot-volume, claude-volume features): each mount point must be
+# Login volumes (gh-volume, copilot-volume, claude-volume, codex-volume features): each mount point must be
 # owned by vscode, so a freshly created volume is writable by the CLI that stores its login there.
-for d in /home/vscode/.config/gh /home/vscode/.copilot /home/vscode/.claude; do
+for d in /home/vscode/.config/gh /home/vscode/.copilot /home/vscode/.claude /home/vscode/.codex; do
   owner=$(stat -c %U "$d" 2>/dev/null)
   if [ "$owner" = vscode ]; then
     echo "ok   $d owned by vscode"

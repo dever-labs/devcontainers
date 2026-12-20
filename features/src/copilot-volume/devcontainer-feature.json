@@ -1,6 +1,6 @@
 {
   "id": "copilot-volume",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "GitHub Copilot CLI login volume",
   "description": "Mounts the shared dever-labs-copilot volume at ~/.copilot so GitHub Copilot CLI stays logged in across every dever-labs devcontainer and rebuild (log in once with `copilot /login`). Meant for images whose remoteUser is vscode.",
 
