@@ -14,7 +14,7 @@
 const READ_ONLY = new Set([
   'cat', 'head', 'tail', 'ls', 'tree', 'find', 'grep', 'egrep', 'fgrep', 'rg',
   'wc', 'sort', 'uniq', 'cut', 'tr', 'diff', 'file', 'stat', 'pwd', 'echo',
-  'printf', 'jq', 'basename', 'dirname', 'realpath', 'which', 'true', 'cd', 'git',
+  'printf', 'jq', 'basename', 'dirname', 'realpath', 'which', 'true', 'git',
 ]);
 
 const GIT_READ_ONLY = new Set([
@@ -35,8 +35,8 @@ const GIT_LIST_FLAGS = {
 // (GNU tools and git accept unambiguous abbreviations such as --out).
 const FORBIDDEN_FLAGS = {
   find: /^-(delete|exec|execdir|ok|okdir|fprint|fprint0|fprintf|fls)$/,
-  sort: /^(-[^-]*o|--o)/,
-  tree: /^(-[^-]*o|--o)/,
+  sort: /^(-[^-]*o|--o|--comp)/,  // --compress-program runs a program
+  tree: /^(-[^-]*[oR]|--o)/,        // -R writes 00Tree.html into every directory
   file: /^(-[^-]*C|--co)/,
   rg: /^--(pre|hostname-bin)/,
   git: /^(--out|-O|--op)/,
@@ -121,12 +121,12 @@ function check(cmd) {
       if (args.includes('--') || operands.length > 1) return '"uniq" with an output file can modify files';
     }
     if (prog === 'git') {
-      // Skip global options that don't change behaviour; reject -c (can set an executable pager)
-      // and --git-dir/--work-tree (can point at a repository with its own config).
+      // Only --no-pager. -c can set an executable pager, and -C, --git-dir and --work-tree can
+      // point git at another repository with its own config: a change can commit a bare
+      // repository whose diff.external runs a program. For the same reason `cd` isn't allowed.
       while (args.length && args[0].startsWith('-')) {
         const opt = args.shift();
-        if (opt === '-C') args.shift();
-        else if (opt !== '--no-pager') return `git option "${opt}" is not allowed`;
+        if (opt !== '--no-pager') return `git option "${opt}" is not allowed`;
       }
       const [sub, ...subArgs] = args;
       if (!GIT_READ_ONLY.has(sub)) return `"git ${sub ?? ''}" is not a read-only git command`;

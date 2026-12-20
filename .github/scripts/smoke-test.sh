@@ -51,7 +51,8 @@ done
 
 # The Claude personas' Bash guard must block writes and allow reads.
 guard() { printf '{"tool_input":{"command":"%s"}}' "$1" | agent-personas-guard 2>/dev/null; }
-if ! guard 'git diff main' || guard 'rm -rf /tmp/x' || guard 'uniq a b' || guard 'sort -uo x a'; then
+if ! guard 'git diff main' || guard 'rm -rf /tmp/x' || guard 'uniq a b' || guard 'sort -uo x a' \
+   || guard 'sort --compress-program=sh a' || guard 'tree -R -H . .' || guard 'git -C sub diff' || guard 'cd sub'; then
   echo "FAIL agent-personas-guard not enforcing read-only" >&2
   fail=1
 fi

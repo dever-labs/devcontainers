@@ -74,7 +74,7 @@ A `postStartCommand` (`agent-personas-sync`) copies them into place on every con
 
 | Tool | How read-only is enforced |
 |------|---------------------------|
-| Claude Code | No file-editing tools, plus a `PreToolUse` hook (`agent-personas-guard`) that blocks every Bash command that isn't on a read-only allowlist (`git diff/log/show/status/blame/...`, `grep`, `rg`, `cat`, `find` without `-exec`/`-delete`, ...). Writes, redirections to files, command substitution and mutating git subcommands are rejected. |
+| Claude Code | No file-editing tools, plus a `PreToolUse` hook (`agent-personas-guard`) that blocks every Bash command that isn't on a read-only allowlist (`git diff/log/show/status/blame/...`, `grep`, `rg`, `cat`, `find` without `-exec`/`-delete`, ...). Writes, redirections to files, command substitution, mutating git subcommands, `cd` and `git -C` (another repository's config can run programs) are rejected. |
 | Copilot | No file-editing tools. Copilot agent files can't scope shell access to specific commands, so mutating shell commands are forbidden by the instructions only. |
 | Codex | Custom agents inherit the parent session's sandbox and can't restrict it. For a hard guarantee, run reviews with `codex --sandbox read-only`. |
 
