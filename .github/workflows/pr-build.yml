@@ -45,14 +45,15 @@ jobs:
           echo "images=$(echo "$SELECTED" | jq -R -s -c 'split("\n") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
 
   build:
-    name: Build and test ${{ matrix.image }}
+    name: Build and test ${{ matrix.image }} (${{ matrix.platform }})
     needs: changes
     if: ${{ needs.changes.outputs.images != '[]' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.platform == 'linux/arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
         image: ${{ fromJSON(needs.changes.outputs.images) }}
+        platform: [linux/amd64, linux/arm64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -73,7 +74,7 @@ jobs:
             sed -i "s|ghcr.io/dever-labs/devcontainers/features/$id:1|./$id|" "$STAGE/.devcontainer/devcontainer.json"
           done
 
-      - name: Build and smoke test ${{ matrix.image }} (amd64, no push)
+      - name: Build and smoke test ${{ matrix.image }} (native, no push)
         uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3
         with:
           subFolder: .ci-stage
