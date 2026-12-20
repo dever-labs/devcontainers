@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stand-in for gh: records the token it is given instead of talking to GitHub.
+state="$HOME/.fake-gh-token"
+case "$1 $2" in
+  "auth status") [ -s "$state" ] ;;
+  "auth login") cat > "$state"; echo "fake gh: token stored" >&2 ;;
+  *) exit 0 ;;
+esac
