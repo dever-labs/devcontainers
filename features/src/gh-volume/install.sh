@@ -11,8 +11,8 @@ set -euo pipefail
 
 DIR=/home/vscode/.config/gh
 
-# Without a vscode user nothing could write to the volume (and claude-volume would point
-# CLAUDE_CONFIG_DIR at an unwritable directory), so fail the build instead of half-working.
+# Without a vscode user nothing could write to the volume, so fail the build instead of
+# half-working.
 if ! id vscode >/dev/null 2>&1; then
   echo "gh-volume: this image has no vscode user; the volume mounts at $DIR and needs remoteUser vscode" >&2
   exit 1

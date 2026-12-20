@@ -13,8 +13,8 @@
   // Devcontainer CLI for `devcontainer build --workspace-folder images/<name>`, plus shellcheck for scripts
   "postCreateCommand": "sudo npm install -g @devcontainers/cli && sudo apt-get update && sudo apt-get install -y --no-install-recommends shellcheck && sudo rm -rf /var/lib/apt/lists/*",
 
-  // The gh, Copilot and Claude login volumes come from the node-dev image (its gh-volume,
-  // copilot-volume and claude-volume features); don't repeat them. The host GITHUB_TOKEN isn't
+  // The gh, Copilot, Claude and Codex login volumes come from the node-dev image (its gh-volume,
+  // copilot-volume, claude-volume and codex-volume features); don't repeat them. The host GITHUB_TOKEN isn't
   // forwarded: an expired host token overrides the gh login in the volume.
 
   "customizations": {

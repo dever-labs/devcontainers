@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Dependabot covers GitHub Actions, devcontainer feature refs and base images. Renovate only tracks tool versions that Dependabot cannot see: ARGs in Dockerfiles and feature version options in images/*/devcontainer.json, each marked with a '# renovate:' or '// renovate:' comment.",
+  "description": "Dependabot covers GitHub Actions, devcontainer feature refs and base images. Renovate only tracks tool versions that Dependabot cannot see: ARGs in Dockerfiles, versions in feature install scripts and feature version options in images/*/devcontainer.json, each marked with a '# renovate:' or '// renovate:' comment.",
   "extends": ["config:recommended"],
   "enabledManagers": ["custom.regex"],
   "schedule": ["before 6am on monday"],
@@ -14,6 +14,14 @@
       "managerFilePatterns": ["/^images/(.+/)?Dockerfile$/"],
       "matchStrings": [
         "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+versioning=(?<versioning>\\S+))?(?:\\s+extractVersion=(?<extractVersion>\\S+))?\\s*\\n\\s*ARG\\s+\\w+=(?<currentValue>\\S+)"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "Tool versions annotated in feature install scripts (NAME=value)",
+      "managerFilePatterns": ["/^features/src/[^/]+/install\\.sh$/"],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+versioning=(?<versioning>\\S+))?(?:\\s+extractVersion=(?<extractVersion>\\S+))?\\s*\\n\\s*\\w+=(?<currentValue>\\S+)"
       ]
     },
     {

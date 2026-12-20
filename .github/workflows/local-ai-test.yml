@@ -1,0 +1,39 @@
+name: local-ai feature test
+
+# Builds the local-ai feature on top of the published python-dev image and checks
+# what it installs and what ai-connect writes. No image build covers this feature,
+# because no image includes it.
+on:
+  pull_request:
+    paths:
+      - 'features/src/local-ai/**'
+      - 'tests/local-ai/**'
+      - '.github/workflows/local-ai-test.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'features/src/local-ai/**'
+      - 'tests/local-ai/**'
+      - '.github/workflows/local-ai-test.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-ai-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and check local-ai
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the devcontainer CLI
+        run: npm install -g @devcontainers/cli@0.91.0
+
+      - name: Run the local-ai test
+        run: tests/local-ai/run.sh

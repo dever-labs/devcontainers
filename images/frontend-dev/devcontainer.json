@@ -23,10 +23,11 @@
     },
     // Shared review agent personas (architect, devops, docs, security, qa, po, pm) for Copilot, Claude Code and Codex
     "ghcr.io/dever-labs/devcontainers/features/agent-personas:1": {},
-    // Shared login volumes for gh, Copilot CLI and Claude Code: log in once, stay logged in everywhere
+    // Shared login volumes for gh, Copilot CLI, Claude Code and Codex: log in once, stay logged in everywhere
     "ghcr.io/dever-labs/devcontainers/features/gh-volume:1": {},
     "ghcr.io/dever-labs/devcontainers/features/copilot-volume:1": {},
     "ghcr.io/dever-labs/devcontainers/features/claude-volume:1": {},
+    "ghcr.io/dever-labs/devcontainers/features/codex-volume:1": {},
     // devx — declarative local dev task orchestrator (devx.yaml)
     "ghcr.io/dever-labs/devx/cli:1": {
       // renovate: datasource=github-releases depName=dever-labs/devx

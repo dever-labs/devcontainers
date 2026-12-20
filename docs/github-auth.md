@@ -22,19 +22,20 @@ Docker named volumes are host-OS-agnostic — this works identically on **macOS*
 
 ## Copilot CLI
 
-Every image also mounts a shared volume per AI CLI: `dever-labs-copilot` at `~/.copilot` and `dever-labs-claude` at `~/.claude`. Log in once inside any container (`copilot /login`, `claude`) and the CLI stays authenticated in all of them. The `agent-personas` feature keeps its review agents in `~/.copilot` as well.
+Every image also mounts a shared volume per AI CLI: `dever-labs-copilot` at `~/.copilot`, `dever-labs-claude` at `~/.claude` and `dever-labs-codex` at `~/.codex`. Log in once inside any container (`copilot /login`, `claude`, `codex login`) and the CLI stays authenticated in all of them. The `agent-personas` feature keeps its review agents in `~/.copilot` as well.
 
 The images set `CLAUDE_CONFIG_DIR=/home/vscode/.claude`, so Claude Code's `.claude.json` (onboarding state, folder trust) is kept in the volume too and Claude doesn't repeat first-launch setup after a rebuild.
 
 Because the volumes are shared, any repo opened with a dever-labs image can read these logins: only open repositories you trust. In GitHub Codespaces the volumes don't carry over between codespaces; see the [`claude-volume` README](../features/src/claude-volume/README.md#github-codespaces).
 
-Each volume comes from its own feature (`gh-volume`, `copilot-volume`, `claude-volume`), which every dever-labs image includes, so repos on a dever-labs image inherit the mounts — don't repeat them. Repos on a different base image add the ones they need:
+Each volume comes from its own feature (`gh-volume`, `copilot-volume`, `claude-volume`, `codex-volume`), which every dever-labs image includes, so repos on a dever-labs image inherit the mounts — don't repeat them. Repos on a different base image add the ones they need:
 
 ```jsonc
 "features": {
   "ghcr.io/dever-labs/devcontainers/features/gh-volume:1": {},
   "ghcr.io/dever-labs/devcontainers/features/copilot-volume:1": {},
-  "ghcr.io/dever-labs/devcontainers/features/claude-volume:1": {}
+  "ghcr.io/dever-labs/devcontainers/features/claude-volume:1": {},
+  "ghcr.io/dever-labs/devcontainers/features/codex-volume:1": {}
 }
 ```
 
@@ -77,6 +78,7 @@ To clear stored credentials and start fresh:
 docker volume rm dever-labs-gh-config      # gh
 docker volume rm dever-labs-copilot        # Copilot CLI
 docker volume rm dever-labs-claude         # Claude Code
+docker volume rm dever-labs-codex          # Codex
 ```
 
-Stop the containers that use a volume first. The next time you open a devcontainer, log in again (`gh auth login`, `copilot /login`, `claude`).
+Stop the containers that use a volume first. The next time you open a devcontainer, log in again (`gh auth login`, `copilot /login`, `claude`, `codex login`).

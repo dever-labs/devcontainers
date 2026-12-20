@@ -16,6 +16,7 @@ between environments.
 | [`flutter-dev`](flutter-dev.md)   | Flutter stable + Dart SDK                                     |
 | [`infra-dev`](infra-dev.md)       | Terraform, Azure CLI, AWS CLI, gcloud, `hcloud`, ArgoCD, Flux |
 | [`node-dev`](node-dev.md)         | Node.js 26                                                    |
+| [`rust-dev`](rust-dev.md)         | Rust stable                                                   |
 
 Each is published as `ghcr.io/dever-labs/devcontainers/<image>:latest`. All
 images include git, the GitHub CLI, the GitHub Copilot CLI, Claude Code, Codex, the

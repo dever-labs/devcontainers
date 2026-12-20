@@ -9,7 +9,7 @@ Shared Docker volumes are included so sessions and credentials persist across co
 | Tool | What it does |
 |------|-------------|
 | [Aider](https://aider.chat) | AI pair programming in the terminal — edits your codebase from a chat interface |
-| [Codex CLI](https://github.com/openai/codex) | OpenAI's terminal agent; configured to use the local Ollama endpoint |
+| [Codex CLI](https://github.com/openai/codex) | OpenAI's terminal agent; gets a `local` profile for the host model (`codex --profile local`) |
 | [GitHub Copilot CLI](https://githubnext.com/projects/copilot-cli) | GitHub Copilot in the terminal |
 | [Claude Code](https://claude.ai/code) | Anthropic's agentic coding assistant |
 | [Continue.dev](https://continue.dev) | VS Code extension for AI-assisted code completion and chat |
@@ -45,7 +45,7 @@ Host machine
 DevContainer
 └── local-ai feature
     ├── Aider       ← ~/.aider.conf.yml
-    ├── Codex CLI   ← ~/.codex/config.toml
+    ├── Codex CLI   ← ~/.codex/local.config.toml (profile)
     └── Continue    ← ~/.continue/config.json
 ```
 
@@ -133,21 +133,23 @@ aider src/MyFile.cs
 
 ### Codex CLI
 ```bash
-# Terminal agent using the local Ollama endpoint
-codex "add error handling to the login controller"
+# Terminal agent using the host model, through the "local" profile
+codex --profile local "add error handling to the login controller"
 ```
+
+Plain `codex` keeps its normal default (your `codex login`). `~/.codex` is a volume shared by every dever-labs container, so the host model is a profile and not Codex's default: containers without a host model server would otherwise be pointed at it too.
 
 ### Continue.dev
 Open the Continue panel in VS Code. The chat model is used for inline chat; the autocomplete model handles tab completion separately for lower latency.
 
 ## Configuration
 
-Tool configs are written once on first container start and not overwritten on subsequent starts. To reset a config, delete the file and restart the container:
+`ai-connect` writes the tool configs at container start and rewrites its own on every start. A config you edited is left alone once you remove the `written by ai-connect` line at the top. To reset a config, delete the file and restart the container:
 
 | Tool | Config file |
 |------|-------------|
 | Aider | `~/.aider.conf.yml` |
-| Codex CLI | `~/.codex/config.toml` |
+| Codex CLI | `~/.codex/local.config.toml` |
 | Continue.dev | `~/.continue/config.json` |
 
 To use a different model, edit the relevant config file. Any model available in your Ollama instance can be used — run `ollama list` on the host to see what's installed.
@@ -200,3 +202,16 @@ Run `ai-connect` manually to re-detect and rewrite tool configs:
 ai-connect
 ```
 Make sure the host server is reachable at `host.docker.internal:8080` (MLX) or `host.docker.internal:11434` (Ollama) before running this.
+
+## Upgrading to 1.3.0
+
+Earlier versions made the host model Codex's default by writing it into `~/.codex/config.toml`. That directory is now a volume shared by every dever-labs container, so 1.3.0 writes a `local` profile instead and removes the `config.toml` it generated:
+
+- Use `codex --profile local` for the host model. Plain `codex` uses your `codex login` again.
+- Rebuild every container that has `local-ai`. A container still on an older version puts the old `config.toml` back each time it starts.
+
+Aider is pinned (currently 0.86.2) and needs Python 3.10-3.12 in `/usr/bin`, which Ubuntu 24.04 has. On a base image without one the build fails with a message saying so.
+
+## Testing
+
+`tests/local-ai/run.sh` (from the repository root; needs Docker and the `devcontainer` CLI) builds the feature on top of the published `python-dev` image and checks the Aider install and what `ai-connect` writes, with and without a (fake) host model server. CI runs it on every pull request that touches the feature.

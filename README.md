@@ -58,7 +58,7 @@ Add a `.devcontainer/devcontainer.json` that references the pre-built image. The
 
 No build step in the service repo. When the shared image updates, every repo picks it up on the next container rebuild.
 
-Every image includes the Codex, Claude Code and GitHub Copilot VS Code extensions and terminal commands. Run `codex --version`, `claude --version` and `copilot --version` to check the installation. Sign in with `codex login`, `claude` and `copilot /login`. All three work without `local-ai` or a host model server. Codex stores its settings and login in the container by default, so sign in again after a rebuild.
+Every image includes the Codex, Claude Code and GitHub Copilot VS Code extensions and terminal commands. Run `codex --version`, `claude --version` and `copilot --version` to check the installation. Sign in with `codex login`, `claude` and `copilot /login`. All three work without `local-ai` or a host model server. All three keep their login in a shared volume (below), so you sign in once.
 
 ## Optional local AI setup
 
@@ -121,10 +121,11 @@ The AI CLIs persist the same way, each through its own shared volume — log in 
 |--------|-------|-------------|
 | `dever-labs-copilot` | `~/.copilot` | `copilot /login` |
 | `dever-labs-claude` | `~/.claude` | `claude` (follow the prompts) |
+| `dever-labs-codex` | `~/.codex` | `codex login` |
 
-Each volume comes from its own feature ([`gh-volume`](features/src/gh-volume/README.md), [`copilot-volume`](features/src/copilot-volume/README.md), [`claude-volume`](features/src/claude-volume/README.md)), and only that tool's directory is persisted; the rest of the home directory still comes fresh from the image. Each feature creates its mount point owned by `vscode`, so a newly created volume is writable without a `chown` workaround. A volume an older image created root-owned is fixed on its own while still empty; one that already has contents needs `sudo chown -R vscode:vscode <dir>` once. `claude-volume` also sets `CLAUDE_CONFIG_DIR=/home/vscode/.claude`, as [Anthropic recommends](https://code.claude.com/docs/en/devcontainer#persist-authentication-and-settings-across-rebuilds), so Claude Code keeps all of its state, including `.claude.json`, in the volume.
+Each volume comes from its own feature ([`gh-volume`](features/src/gh-volume/README.md), [`copilot-volume`](features/src/copilot-volume/README.md), [`claude-volume`](features/src/claude-volume/README.md), [`codex-volume`](features/src/codex-volume/README.md)), and only that tool's directory is persisted; the rest of the home directory still comes fresh from the image. Each feature creates its mount point owned by `vscode`, so a newly created volume is writable without a `chown` workaround. A volume an older image created root-owned is fixed on its own while still empty; one that already has contents needs `sudo chown -R vscode:vscode <dir>` once. `claude-volume` also sets `CLAUDE_CONFIG_DIR=/home/vscode/.claude`, as [Anthropic recommends](https://code.claude.com/docs/en/devcontainer#persist-authentication-and-settings-across-rebuilds), so Claude Code keeps all of its state, including `.claude.json`, in the volume.
 
-> **Only open trusted repositories with these images.** The login volumes are shared by every container, so any repo opened with a dever-labs image (its setup scripts, dependencies, or an agent) can read your gh, Copilot and Claude logins.
+> **Only open trusted repositories with these images.** The login volumes are shared by every container, so any repo opened with a dever-labs image (its setup scripts, dependencies, or an agent) can read your gh, Copilot, Claude and Codex logins.
 
 → [Full authentication guide](docs/github-auth.md)
 
@@ -142,7 +143,7 @@ ghcr.io/dever-labs/devcontainers/dotnet-dev:latest   [public]
 
 On push to `main`, only images affected by the change are rebuilt (changes to `images/Dockerfile`, `images/scripts/`, or `features/` rebuild all). All images are also rebuilt weekly to pick up base-image security updates. A `workflow_dispatch` input lets you rebuild a single named image.
 
-Pull requests build each affected image (native AMD64 and ARM64, no push) against the in-repo features and run `.github/scripts/smoke-test.sh` to check that the AI CLIs start, the expected tools are on `PATH` and the credential mount points are owned by `vscode`. Changes to the `openbao-secrets` feature also run `tests/openbao-secrets/run.sh`, an end-to-end sign-in against a throwaway Keycloak and OpenBao.
+Pull requests build each affected image (native AMD64 and ARM64, no push) against the in-repo features and run `.github/scripts/smoke-test.sh` to check that the AI CLIs start, the expected tools are on `PATH` and the credential mount points are owned by `vscode`. Changes to the `openbao-secrets` feature also run `tests/openbao-secrets/run.sh`, an end-to-end sign-in against a throwaway Keycloak and OpenBao, and changes to `local-ai` run `tests/local-ai/run.sh`, which builds the feature on `python-dev` and checks what it installs and configures.
 
 ### Image tags
 
