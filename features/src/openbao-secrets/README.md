@@ -22,25 +22,25 @@ Optional: `BAO_SECRET_FIELD` (default `token`), `BAO_OIDC_MOUNT` (default `oidc`
 
 ## How sign-in works
 
-- `secrets-gh-login` runs `bao login -method=oidc` in client callback mode. The CLI listens on `localhost:8250` in the container. The browser opens your identity provider, and the provider sends you back to that port, which VS Code forwards from the container.
+- `secrets-gh-login` runs `bao login -method=oidc` in client callback mode. The CLI listens on `localhost:8250` in the container and prints a link. Open it (Ctrl/Cmd-click in the VS Code terminal) to reach your identity provider, which sends you back to that port; VS Code forwards it from the container.
 - If you're already signed in to the identity provider in that browser, this is a redirect without a password prompt. That's what makes sign-in "once": the session lives in your browser, not in the container.
 - The OpenBao token is printed straight into the script (`-token-only`). It never reaches a token helper or `~/.vault-token`, and it's revoked when the script ends. No identity-provider token is requested or kept.
 - At container start (`postStartCommand`), `secrets-gh-login --auto` never prompts and never blocks. If `gh` isn't logged in, it tells you to run `secrets-gh-login`.
 - `secrets-gh-login --store` saves a new GitHub token first. `bao kv put` replaces the whole secret, so use a dedicated path.
 
-**Where it works:** anywhere the editor forwards `localhost` ports from the container to your machine, such as VS Code desktop, including desktop attached to a Codespace. The browser editor in Codespaces can't receive the callback.
+**Where it works:** anywhere the editor forwards `localhost` ports from the container to your machine, such as VS Code desktop, including desktop attached to a Codespace. The browser editor in Codespaces can't receive the callback. The port has to be free on your machine too: if `8250` is taken there, the editor forwards to a different port and the redirect misses it, so set `BAO_OIDC_PORT` to a free one.
 
 **Deliberately not supported:** the device-code flow and OpenBao's `callbackmode=direct`/`device`. In those flows a login started by one person can be completed by another, which is how sign-ins get phished. They aren't needed when the browser is on the same machine as the editor.
 
-**The GitHub token:** `gh auth login` stores it where `gh` keeps its credentials. Without a keyring that's `~/.config/gh/hosts.yml`, in plaintext. If that folder is a volume shared between containers (the `local-ai` feature mounts one), every container using that volume can read the token. Use a fine-grained token with short expiry, scoped to what you need in containers.
+**The GitHub token:** `gh auth login` stores it where `gh` keeps its credentials. Without a keyring that's `~/.config/gh/hosts.yml`, in plaintext. In the dever-labs images that folder is the `dever-labs-gh-config` volume, shared between containers (mounted by the `gh-volume` feature, which every image includes, and by `local-ai`), so every container using that volume can read the token. Use a fine-grained token with short expiry, scoped to what you need in containers.
 
 ## Server prerequisites (yours to set up)
 
 - The OIDC auth method enabled in OpenBao (`bao auth enable oidc`), configured with your identity provider.
 - A role (`BAO_OIDC_ROLE`, or the method's `default_role`):
-  - `allowed_redirect_uris` must include `http://localhost:8250/oidc/callback`, or the port you set in `BAO_OIDC_PORT`;
+  - `allowed_redirect_uris` must include `http://localhost:8250/oidc/callback`. OpenBao (checked with 2.7.2) accepts any port for a `localhost` redirect, so changing `BAO_OIDC_PORT` needs no role change;
   - a short `token_ttl`;
-  - a policy that lets each user read and write only their own secret path. Use a templated policy, e.g. `secret/data/users/{{identity.entity.name}}/github`.
+  - a policy that lets each user read and write only their own secret path. Use a policy templated on the login alias, e.g. `secret/data/users/{{identity.entity.aliases.<accessor>.name}}/github`, where `<accessor>` is the OIDC mount's accessor from `bao auth list` and the alias name is the role's `user_claim`. Don't template on `identity.entity.name`: OpenBao generates that name, so nobody knows their own path.
 - The OIDC client at the identity provider: the standard (authorization code) flow, and a redirect to OpenBao's callback. No device-code grant.
 
 ## Upgrading from 1.x
