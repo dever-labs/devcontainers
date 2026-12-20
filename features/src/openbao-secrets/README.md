@@ -28,7 +28,7 @@ Optional: `BAO_SECRET_FIELD` (default `token`), `BAO_OIDC_MOUNT` (default `oidc`
 - At container start (`postStartCommand`), `secrets-gh-login --auto` never prompts and never blocks. If `gh` isn't logged in, it tells you to run `secrets-gh-login`.
 - `secrets-gh-login --store` saves a new GitHub token first. `bao kv put` replaces the whole secret, so use a dedicated path.
 
-**Where it works:** anywhere the editor forwards `localhost` ports from the container to your machine, such as VS Code desktop, including desktop attached to a Codespace. The browser editor in Codespaces can't receive the callback. The port has to be free on your machine too: if `8250` is taken there, the editor forwards to a different port and the redirect misses it, so set `BAO_OIDC_PORT` to a free one.
+**Where it works:** anywhere the editor forwards `localhost` ports from the container to your machine, such as VS Code desktop, including desktop attached to a Codespace. The browser editor in Codespaces can't receive the callback. The port has to be free on your machine too: if `8250` is taken there, the editor forwards to a different port and the redirect misses it, so set `BAO_OIDC_PORT` to a free one and register that port's redirect URI at the identity provider (below).
 
 **Deliberately not supported:** the device-code flow and OpenBao's `callbackmode=direct`/`device`. In those flows a login started by one person can be completed by another, which is how sign-ins get phished. They aren't needed when the browser is on the same machine as the editor.
 
@@ -38,10 +38,10 @@ Optional: `BAO_SECRET_FIELD` (default `token`), `BAO_OIDC_MOUNT` (default `oidc`
 
 - The OIDC auth method enabled in OpenBao (`bao auth enable oidc`), configured with your identity provider.
 - A role (`BAO_OIDC_ROLE`, or the method's `default_role`):
-  - `allowed_redirect_uris` must include `http://localhost:8250/oidc/callback`. OpenBao (checked with 2.7.2) accepts any port for a `localhost` redirect, so changing `BAO_OIDC_PORT` needs no role change;
+  - `allowed_redirect_uris` must include `http://localhost:8250/oidc/callback`. OpenBao (checked with 2.7.2) accepts any port for a `localhost` redirect, so changing `BAO_OIDC_PORT` needs no change to the role, only at the identity provider;
   - a short `token_ttl`;
   - a policy that lets each user read and write only their own secret path. Use a policy templated on the login alias, e.g. `secret/data/users/{{identity.entity.aliases.<accessor>.name}}/github`, where `<accessor>` is the OIDC mount's accessor from `bao auth list` and the alias name is the role's `user_claim`. Don't template on `identity.entity.name`: OpenBao generates that name, so nobody knows their own path.
-- The OIDC client at the identity provider: the standard (authorization code) flow, and a redirect to OpenBao's callback. No device-code grant.
+- The OIDC client at the identity provider: the standard (authorization code) flow, with `http://localhost:8250/oidc/callback` as a valid redirect URI. That's the CLI's callback in the container, not a URL on the OpenBao server. Identity providers match the port exactly (Keycloak does), so a different `BAO_OIDC_PORT` needs its own redirect URI there. No device-code grant.
 
 ## Upgrading from 1.x
 
