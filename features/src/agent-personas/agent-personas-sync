@@ -35,11 +35,14 @@ sync() {
 
   # Remove files this script installed previously but the current image no longer ships.
   # Only manifest entries are touched, so the user's own agents are left alone.
-  # Entries are files (agents) or directories (skills).
+  # Entries are files (agents) or directories (skills). The manifest lives in a shared
+  # volume, so its entries are split into words but never glob-expanded.
+  set -f
   for f in $previous; do
     case "$f" in */*|.|..) continue ;; esac
     if [ ! -e "${src}/${f}" ]; then rm -rf "${target:?}/${f}"; fi
   done
+  set +f
 
   for f in "$src"/*; do
     rm -rf "${target:?}/$(basename "$f")"

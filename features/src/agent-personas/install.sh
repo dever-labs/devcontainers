@@ -25,6 +25,8 @@ RENDERED_DIR="${ROOT_DIR}/rendered"
 # hook (agent-personas-guard) blocks every non-read-only shell command. Copilot
 # agent files can't scope shell access and Codex agents inherit the session's
 # sandbox, so for those two mutating commands are forbidden by the instructions.
+# The hook command ends in "|| exit 2" so it blocks when the guard can't run at
+# all (a shared ~/.claude volume mounted in a container without the guard or Node).
 COPILOT_TOOLS='["read", "search", "execute"]'
 CLAUDE_TOOLS='Read, Grep, Glob, Bash'
 
@@ -98,7 +100,7 @@ hooks:
     - matcher: "Bash"
       hooks:
         - type: command
-          command: "/usr/local/bin/agent-personas-guard"
+          command: "/usr/local/bin/agent-personas-guard || exit 2"
 ---
 ${instructions}
 EOF

@@ -25,17 +25,21 @@ const GIT_READ_ONLY = new Set([
 
 // git subcommands that are only read-only with listing flags.
 const GIT_LIST_FLAGS = {
-  branch: new Set(['-a', '--all', '-r', '--remotes', '-v', '-vv', '--list', '--show-current']),
+  branch: new Set(['-a', '--all', '-r', '--remotes', '-v', '-vv', '-l', '--list', '--show-current']),
   tag: new Set(['-l', '--list']),
   remote: new Set(['-v', '--verbose']),
 };
 
 // Flags that make an otherwise read-only command write files or run programs.
+// Short flags are matched anywhere in a cluster (sort -uo), long ones by prefix
+// (GNU tools and git accept unambiguous abbreviations such as --out).
 const FORBIDDEN_FLAGS = {
   find: /^-(delete|exec|execdir|ok|okdir|fprint|fprint0|fprintf|fls)$/,
-  sort: /^(-o|--output)/,
-  rg: /^--pre/,
-  git: /^(--output|-O|--open-files-in-pager)/,
+  sort: /^(-[^-]*o|--o)/,
+  tree: /^(-[^-]*o|--o)/,
+  file: /^(-[^-]*C|--co)/,
+  rg: /^--(pre|hostname-bin)/,
+  git: /^(--out|-O|--op)/,
 };
 
 // Redirections that can't write anything meaningful.
@@ -111,19 +115,29 @@ function check(cmd) {
 
     const forbidden = FORBIDDEN_FLAGS[prog];
     if (forbidden && args.some((a) => forbidden.test(a))) return `"${prog}" with these flags can modify files`;
+    if (prog === 'uniq') {
+      // uniq's second operand is an output file.
+      const operands = args.filter((a) => a === '-' || !a.startsWith('-'));
+      if (args.includes('--') || operands.length > 1) return '"uniq" with an output file can modify files';
+    }
     if (prog === 'git') {
-      // Skip global options that don't change behaviour; reject -c (can set an executable pager).
+      // Skip global options that don't change behaviour; reject -c (can set an executable pager)
+      // and --git-dir/--work-tree (can point at a repository with its own config).
       while (args.length && args[0].startsWith('-')) {
         const opt = args.shift();
         if (opt === '-C') args.shift();
-        else if (opt !== '--no-pager' && !opt.startsWith('--git-dir') && !opt.startsWith('--work-tree')) {
-          return `git option "${opt}" is not allowed`;
-        }
+        else if (opt !== '--no-pager') return `git option "${opt}" is not allowed`;
       }
       const [sub, ...subArgs] = args;
       if (!GIT_READ_ONLY.has(sub)) return `"git ${sub ?? ''}" is not a read-only git command`;
       const list = GIT_LIST_FLAGS[sub];
-      if (list && subArgs.some((a) => !list.has(a))) return `"git ${sub}" is only allowed for listing`;
+      if (list) {
+        // With a list flag, operands are patterns; `git remote get-url <name>` only prints.
+        const patterns = (sub === 'branch' || sub === 'tag') && subArgs.some((a) => /^(-l|--list)$/.test(a));
+        const getUrl = sub === 'remote' && subArgs[0] === 'get-url';
+        const bad = (getUrl ? subArgs.slice(1) : subArgs).filter((a) => !list.has(a));
+        if (bad.some((a) => a.startsWith('-') || !(patterns || getUrl))) return `"git ${sub}" is only allowed for listing`;
+      }
     }
   }
   return null;
@@ -141,7 +155,9 @@ process.stdin.on('end', () => {
   try {
     cmd = JSON.parse(input).tool_input?.command ?? '';
   } catch {
-    process.exit(0); // not a Bash tool call we understand; let Claude Code decide
+    // Fail closed: the hook only matches Bash, so input we can't read is never safe to wave through.
+    process.stderr.write('Blocked by agent-personas: could not read the hook input.\n');
+    process.exit(2);
   }
   let reason;
   try {
