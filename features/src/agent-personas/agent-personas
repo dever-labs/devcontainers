@@ -109,10 +109,10 @@ e.g. `security.md`:
 # security — repository guidance
 
 ## Context
-- Public API is served behind the gateway in infra/; auth is enforced there, not per handler.
+- Generated code under gen/ is checked in; review the generator input, not the output.
 
 ## Learned conventions
-- Secrets come from OpenBao via `secrets.Get()`; don't flag env-var reads in `cmd/` (local dev only). (2026-11-21, PR #123)
+- Test fixtures in testdata/ contain fake credentials on purpose; don't flag them. (<date>, PR #<n>)
 ```
 
 Personas propose new entries in the "Proposed learnings" section of their review.

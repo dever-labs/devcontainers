@@ -66,16 +66,16 @@ description: Creates and verifies a database migration for this service. Use whe
 
 ## Persona overlays: how the personas learn
 
-Each shared persona starts every review by reading `.agents/personas/<persona>.md` if it exists, and applies it on top of its generic instructions. That's how a generic **security** persona learns that, in *this* repository, auth is enforced at the gateway, or that a pattern it keeps flagging is an accepted trade-off.
+Each shared persona starts every review by reading `.agents/personas/<persona>.md` if it exists, and applies it on top of its generic instructions. That's how a generic **security** persona learns that, in *this* repository, generated code is checked in on purpose, or that a pattern it keeps flagging is an accepted trade-off.
 
 ```markdown
 # security — repository guidance
 
 ## Context
-- Public traffic only reaches services through the gateway in infra/; auth is enforced there.
+- Generated code under gen/ is checked in; review the generator input, not the output.
 
 ## Learned conventions
-- Env-var reads in cmd/ are for local development only; don't flag them as secret handling. (2026-11-21, PR #123)
+- Test fixtures in testdata/ contain fake credentials on purpose; don't flag them. (<date>, PR #<n>)
 ```
 
 The loop:
